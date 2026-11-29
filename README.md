@@ -93,6 +93,7 @@ proofs, not the intent of a definition. For a generated design, read the `design
 the statements in the generated file; nothing ties it to the JSON file except reading both. The
 proofs, the floating-point computations and the tactics are not trusted.
 
+
 ## Not in the library
 
 Stability in the sense of Lyapunov, disturbances and robust or stochastic controllers, output
