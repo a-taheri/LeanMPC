@@ -98,7 +98,3 @@ proofs, the floating-point computations and the tactics are not trusted.
 Stability in the sense of Lyapunov, disturbances and robust or stochastic controllers, output
 feedback, certificates for nonlinear terminal ingredients, and the correctness of a numerical
 solver.
-
-## License and citation
-
-TODO: add a license (Apache-2.0 is common for Lean projects) and a citation once the paper is public.
