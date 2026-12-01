@@ -15,10 +15,14 @@ Riccati iteration that proposes the gain K, and the gain is rounded to rationals
 used. Every number that enters the certificate is computed in exact rational arithmetic.
 
     python scripts/certify.py scripts/designs/double_integrator.json
+
+On invalid input the script prints `error: ...` and exits with status 1 without writing any file.
 """
 from __future__ import annotations
 
 import json
+import math
+import re
 import sys
 from fractions import Fraction as Fr
 from pathlib import Path
@@ -56,10 +60,14 @@ def mul(A, B):
 
 
 def add(A, B):
+    if shape(A) != shape(B):
+        raise ValueError(f"cannot add matrices of shapes {shape(A)} and {shape(B)}")
     return [[a + b for a, b in zip(ra, rb)] for ra, rb in zip(A, B)]
 
 
 def sub(A, B):
+    if shape(A) != shape(B):
+        raise ValueError(f"cannot subtract matrices of shapes {shape(A)} and {shape(B)}")
     return [[a - b for a, b in zip(ra, rb)] for ra, rb in zip(A, B)]
 
 
@@ -124,7 +132,9 @@ def rnd(x, den):
 
 
 def lqr_gain_float(A, B, Q, R, iters=20000, tol=1e-13):
-    """Riccati iteration in floating point. Returns K with u = K x."""
+    """Riccati iteration in floating point. Returns (K, converged) with u = K x.
+
+    K is only a proposal: the exact checks of `certify` decide whether it is used."""
     n, m = shape(B)
     Af = [[float(v) for v in row] for row in A]
     Bf = [[float(v) for v in row] for row in B]
@@ -138,13 +148,20 @@ def lqr_gain_float(A, B, Q, R, iters=20000, tol=1e-13):
     def ftr(X):
         return [list(col) for col in zip(*X)]
 
+    near_singular = []
+
     def fsolve(X, Y):
         k = len(X)
+        scale = max(abs(v) for row in X for v in row)
         T = [list(X[i]) + list(Y[i]) for i in range(k)]
         for col in range(k):
             piv = max(range(col, k), key=lambda r: abs(T[r][col]))
             T[col], T[piv] = T[piv], T[col]
             p = T[col][col]
+            if not math.isfinite(p):
+                raise ZeroDivisionError("non-finite pivot")
+            if abs(p) <= 1e-13 * scale:      # small relative to X: K is only a proposal, so only warn
+                near_singular.append(col)
             T[col] = [v / p for v in T[col]]
             for r in range(k):
                 if r != col:
@@ -154,19 +171,31 @@ def lqr_gain_float(A, B, Q, R, iters=20000, tol=1e-13):
 
     P = [row[:] for row in Qf]
     K = None
+    converged = False
     for _ in range(iters):
-        BtP = fmul(ftr(Bf), P)
-        S = [[Rf[i][j] + v for j, v in enumerate(row)] for i, row in enumerate(fmul(BtP, Bf))]
-        K = [[-v for v in row] for row in fsolve(S, fmul(BtP, Af))]
+        try:
+            BtP = fmul(ftr(Bf), P)
+            S = [[Rf[i][j] + v for j, v in enumerate(row)] for i, row in enumerate(fmul(BtP, Bf))]
+            K = [[-v for v in row] for row in fsolve(S, fmul(BtP, Af))]
+        except ZeroDivisionError:
+            raise ValueError("R + B'PB is singular or not finite in the Riccati iteration; "
+                             "give the gain K in the design file") from None
         AK = [[Af[i][j] + v for j, v in enumerate(row)] for i, row in enumerate(fmul(Bf, K))]
         KtRK = fmul(fmul(ftr(K), Rf), K)
         Pn = fmul(fmul(ftr(AK), P), AK)
         Pn = [[Qf[i][j] + KtRK[i][j] + Pn[i][j] for j in range(n)] for i in range(n)]
+        if not all(math.isfinite(v) for row in Pn for v in row):
+            raise ValueError("the Riccati iteration diverged; the pair (A, B) may not be "
+                             "stabilizable. Give the gain K in the design file")
         err = max(abs(Pn[i][j] - P[i][j]) for i in range(n) for j in range(n))
         P = Pn
         if err < tol:
+            converged = True
             break
-    return K
+    if near_singular:
+        print("warning: R + B'PB is nearly singular in the Riccati iteration; the gain K is only a "
+              "proposal and the exact checks below decide whether it is used", file=sys.stderr)
+    return K, converged
 
 
 def lyapunov_exact(AK, S):
@@ -187,23 +216,97 @@ def lyapunov_exact(AK, S):
     return [[(P[i][j] + P[j][i]) / 2 for j in range(n)] for i in range(n)]
 
 
+def rational(name, value):
+    """An exact rational from a JSON string or integer."""
+    if isinstance(value, float):
+        raise ValueError(f"{name} is a floating-point number; write it as a string such as \"1/10\"")
+    try:
+        return Fr(value)
+    except (ValueError, TypeError, ZeroDivisionError):
+        raise ValueError(f"{name} is not a rational number: {value!r}") from None
+
+
+def parse_matrix(name, rows, nr=None, nc=None):
+    """A matrix of rationals, with a clear error message for a wrong size."""
+    if not isinstance(rows, list) or not rows or not all(isinstance(r, list) and r for r in rows):
+        raise ValueError(f"{name} must be a nonempty list of nonempty rows")
+    width = len(rows[0])
+    if any(len(r) != width for r in rows):
+        raise ValueError(f"{name} has rows of different lengths")
+    if (nr is not None and len(rows) != nr) or (nc is not None and width != nc):
+        raise ValueError(f"{name} must be a {nr if nr is not None else '?'}x"
+                         f"{nc if nc is not None else '?'} matrix, but it is {len(rows)}x{width}")
+    return [[rational(f"{name}[{i}][{j}]", v) for j, v in enumerate(r)] for i, r in enumerate(rows)]
+
+
+def positive_integer(spec, key, default):
+    if key not in spec:
+        return default
+    v = rational(key, spec[key])
+    if v.denominator != 1 or v < 1:
+        raise ValueError(f"{key} must be a positive integer, got {spec[key]!r}")
+    return int(v)
+
+
+def read_design(spec):
+    """Validate a design file and return its exact data. Raises ValueError with a clear message."""
+    for key in ("name", "A", "B", "Q", "R", "C", "E", "b"):
+        if key not in spec:
+            raise ValueError(f"the design file has no key {key!r}")
+    name = spec["name"]
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name):
+        raise ValueError("name must be a Lean identifier: letters, digits and underscores, "
+                         "starting with a letter")
+    A = parse_matrix("A", spec["A"])
+    n = len(A)
+    if shape(A) != (n, n):
+        raise ValueError(f"A must be square, but it is {shape(A)[0]}x{shape(A)[1]}")
+    B = parse_matrix("B", spec["B"], n)
+    m = shape(B)[1]
+    Q = parse_matrix("Q", spec["Q"], n, n)
+    R = parse_matrix("R", spec["R"], m, m)
+    for label, M in (("Q", Q), ("R", R)):
+        if tr(M) != M:
+            raise ValueError(f"{label} must be symmetric")
+    if not isinstance(spec["b"], list) or not spec["b"]:
+        raise ValueError("b must be a nonempty list")
+    b = [rational(f"b[{i}]", v) for i, v in enumerate(spec["b"])]
+    q = len(b)
+    C = parse_matrix("C", spec["C"], q, n)
+    E = parse_matrix("E", spec["E"], q, m)
+    K = parse_matrix("K", spec["K"], m, n) if "K" in spec else None
+    vertices = []
+    for i, v in enumerate(spec.get("vertices", [])):
+        if not isinstance(v, dict) or "A" not in v or "B" not in v:
+            raise ValueError(f"vertices[{i}] must have the keys \"A\" and \"B\"")
+        vertices.append((parse_matrix(f"vertices[{i}].A", v["A"], n, n),
+                         parse_matrix(f"vertices[{i}].B", v["B"], n, m)))
+    eta = rational("margin", spec.get("margin", "1/20"))
+    if eta <= 0:
+        raise ValueError("margin must be positive")
+    return dict(name=name, A=A, B=B, Q=Q, R=R, C=C, E=E, b=b, K=K, vertices=vertices, eta=eta,
+                gain_denominator=positive_integer(spec, "gain_denominator", 100),
+                weight_denominator=positive_integer(spec, "weight_denominator", None))
+
+
 def certify(spec):
-    A, B, Q, R = mat(spec["A"]), mat(spec["B"]), mat(spec["Q"]), mat(spec["R"])
-    C, E = mat(spec["C"]), mat(spec["E"])
-    b = [Fr(v) for v in spec["b"]]
+    d = read_design(spec)
+    A, B, Q, R, C, E, b = d["A"], d["B"], d["Q"], d["R"], d["C"], d["E"], d["b"]
     n, m = shape(B)
     q = len(b)
-    assert shape(A) == (n, n) and shape(Q) == (n, n) and shape(R) == (m, m)
-    assert shape(C) == (q, n) and shape(E) == (q, m)
     if any(v <= 0 for v in b):
         raise ValueError("every entry of b must be positive")
 
-    den_K = int(spec.get("gain_denominator", 100))
-    eta = Fr(spec.get("margin", "1/20"))
-    if "K" in spec:
-        K = mat(spec["K"])
+    den_K = d["gain_denominator"]
+    eta = d["eta"]
+    riccati_converged = True
+    if d["K"] is not None:
+        K = d["K"]
     else:
-        Kf = lqr_gain_float(A, B, Q, R)
+        Kf, riccati_converged = lqr_gain_float(A, B, Q, R)
+        if not riccati_converged:
+            print("warning: the Riccati iteration did not converge; the gain K is only a proposal "
+                  "and the exact checks below decide whether it is used", file=sys.stderr)
         K = [[rnd(Fr(v), den_K) for v in row] for row in Kf]
 
     AK = add(A, mul(B, K))
@@ -214,12 +317,12 @@ def certify(spec):
         raise ValueError("Q and R must be positive semidefinite")
 
     # Optional vertex plants: the same K, P and level must work for each of them.
-    vertices = [(mat(v["A"]), mat(v["B"])) for v in spec.get("vertices", [])]
+    vertices = d["vertices"]
 
     def decrease_matrix(Pm, AKm):
         return sub(sub(Pm, mul(mul(tr(AKm), Pm), AKm)), S)
 
-    dens = [int(spec["weight_denominator"])] if "weight_denominator" in spec else \
+    dens = [d["weight_denominator"]] if d["weight_denominator"] is not None else \
         [10 ** e for e in range(1, 13)]
     # Without vertices the margin is used as given. With vertices it is doubled until the
     # decrease condition holds at every vertex.
@@ -228,7 +331,10 @@ def certify(spec):
     vertex_data = []
     found = False
     for eta_try in etas:
-        P_exact = lyapunov_exact(AK, scale(1 + eta_try, S))
+        try:
+            P_exact = lyapunov_exact(AK, scale(1 + eta_try, S))
+        except ValueError:      # the Lyapunov equation has no unique solution
+            continue
         for den_P in dens:
             P = [[rnd(P_exact[i][j], den_P) for j in range(n)] for i in range(n)]
             M = decrease_matrix(P, AK)
@@ -249,8 +355,10 @@ def certify(spec):
             eta = eta_try
             break
     if not found:
+        hint = "" if riccati_converged else ("; the floating-point Riccati iteration did not "
+                                              "converge, so give a gain K in the design file")
         raise ValueError("no rounding of P passed the exact check; the gain may not be "
-                         "stabilizing for the plant or for a vertex")
+                         "stabilizing for the plant or for a vertex" + hint)
 
     G = add(C, mul(E, K))
     W = tr(solve(P, tr(G)))                      # row j solves P w = G_j
@@ -265,7 +373,7 @@ def certify(spec):
     mu = lower_bound(Q)
     facMu = ldl(sub(Q, scale(mu, eye(n)))) if mu > 0 else None
 
-    return dict(name=spec["name"], n=n, m=m, q=q, A=A, B=B, Q=Q, R=R, C=C, E=E, b=b, K=K, P=P,
+    return dict(name=d["name"], n=n, m=m, q=q, A=A, B=B, Q=Q, R=R, C=C, E=E, b=b, K=K, P=P,
                 alpha=alpha, AK=AK, G=G, M=M, W=W, s=s, levels=levels, jstar=jstar,
                 facP=facP, facQ=facQ, facR=facR, facM=facM, den_P=den_P, eta=eta,
                 mu=mu, facMu=facMu, vertices=vertex_data)
@@ -602,8 +710,12 @@ def main(argv):
         print(__doc__)
         return 2
     path = Path(argv[1])
-    spec = json.loads(path.read_text(encoding="utf-8"))
-    c = certify(spec)
+    try:
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        c = certify(spec)
+    except (OSError, ValueError) as e:      # json.JSONDecodeError is a ValueError
+        print(f"error: {path}: {e}", file=sys.stderr)
+        return 1
     root = Path(__file__).resolve().parent.parent
     out_lean = root / "LeanMPC" / "Examples" / f"{c['name']}.lean"
     out_lean.parent.mkdir(parents=True, exist_ok=True)
