@@ -127,21 +127,4 @@ For a nonlinear design, instantiate `Problem`, prove `TerminalLaw` by hand (see
 | `LeanMPC/Examples/` | double integrator, two masses, uncertain double integrator (generated), scalar nonlinear system, four-state horizon example, continuous-time double integrator, uncertain double integrator with a plant that changes at every step (`UncertainRobust`), scalar system with an additive disturbance (`AdditiveDisturbance`), the same system with a random disturbance and expected cost (`ExpectedCost`), a scalar design with a certified tightened constraint set (`ScalarTube`, generated) and its chance constraints (`ChanceConstraint`) |
 | `scripts/` | `certify.py`, the designs (`designs/*.json`), and the axiom checks |
 
-## What has to be trusted
 
-The Lean kernel, the compiled mathlib that `lake exe cache get` downloads, and the three standard
-axioms. You also have to **read the definitions and the theorem statements**: the kernel checks
-proofs, not the intent of a definition. For a generated design, read the `design` definition and
-the statements in the generated file; nothing ties it to the JSON file except reading both. The
-proofs, the floating-point computations and the tactics are not trusted.
-
-## Not in the library
-
-Stability in the sense of Lyapunov, chance constraints that are joint over several rows or over a
-time interval (each row is treated at each time), chance constraints with a nominal state that is
-re-initialized from the measurement (the nominal trajectory is deterministic), convergence of the
-state to a set around the origin under persistent disturbances (only the stage cost is treated: its
-accumulated value and how often it is small; a bound on the state would need bounds on the optimal
-value function, which an arbitrary solver does not give), measurability of the optimal value
-function of a given problem (it is a hypothesis of the expected-cost theorem), output feedback,
-certificates for nonlinear terminal ingredients, and the correctness of a numerical solver.
