@@ -587,8 +587,8 @@ theorem level_maximal {{α' : ℝ}} (hα' : design.α < α') :
     ∃ x : Fin {n} → ℝ, quad design.P x ≤ α' ∧ (x, design.κ x) ∉ design.problem.Z := by
   refine certificate.level_maximal {jstar} (by simp [design]) ?_
   have hs : design.G {jstar} ⬝ᵥ certificate.W {jstar} = {sstar} := by
-    simp [certificate, design, LQ.G, W, dotProduct, Matrix.mul_apply, Fin.sum_univ_succ]
-    norm_num
+    simp [certificate, design, LQ.G, W, dotProduct, Matrix.mul_apply, Fin.sum_univ_succ] <;>
+      norm_num
   have hb : design.b {jstar} = {bstar} := by simp [design]
   have hα : design.α = {alpha} := rfl
   rw [hs, hb]
@@ -602,8 +602,8 @@ theorem level_isGreatest :
       (x, design.κ x) ∈ design.problem.Z}} design.α := by
   refine certificate.isGreatest_level {jstar} (by simp [design]) ?_
   have hs : design.G {jstar} ⬝ᵥ certificate.W {jstar} = {sstar} := by
-    simp [certificate, design, LQ.G, W, dotProduct, Matrix.mul_apply, Fin.sum_univ_succ]
-    norm_num
+    simp [certificate, design, LQ.G, W, dotProduct, Matrix.mul_apply, Fin.sum_univ_succ] <;>
+      norm_num
   have hb : design.b {jstar} = {bstar} := by simp [design]
   have hα : design.α = {alpha} := rfl
   rw [hs, hb, hα]
