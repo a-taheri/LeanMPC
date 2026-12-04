@@ -145,7 +145,3 @@ accumulated value and how often it is small; a bound on the state would need bou
 value function, which an arbitrary solver does not give), measurability of the optimal value
 function of a given problem (it is a hypothesis of the expected-cost theorem), output feedback,
 certificates for nonlinear terminal ingredients, and the correctness of a numerical solver.
-
-## License and citation
-
-TODO: add a license (Apache-2.0 is common for Lean projects) and a citation once the paper is public.
