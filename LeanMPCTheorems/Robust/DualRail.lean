@@ -3,13 +3,13 @@ module
 public import LeanMPCTheorems.Robust.Finite
 
 /-!
-# The dual-rail system of a Boolean network (D5.3); Theorem 5.4b
+# The dual-rail system of a Boolean network
 
-* D5.3: DNF terms (`DualRail.Term`, `DualRail.Sat`), presentations (`DualRail.Presentation`),
+* DNF terms (`DualRail.Term`, `DualRail.Sat`), presentations (`DualRail.Presentation`),
   `rails`, `enc` and the dual-rail system `DualRail.system G P b₀`.
-* D5.3 (presentations): `DualRail.exists_presentation` — the minterms of `G` form a DNF
+* Presentations: `DualRail.exists_presentation` — the minterms of `G` form a DNF
   presentation.
-* Theorem 5.4b: `DualRail.cpre_enc`, `DualRail.orbit`, `DualRail.rsf_iff`.
+* Feasible sets and onset: `DualRail.cpre_enc`, `DualRail.orbit`, `DualRail.rsf_iff`.
 -/
 
 @[expose] public section
@@ -22,16 +22,16 @@ open Finset
 
 variable {m : ℕ}
 
-/-- D5.3: a DNF term is a pair `(A, B)` of finsets of `Fin m` (the condition `A ∪ B ≠ ∅` is part
+/-- A DNF term is a pair `(A, B)` of finsets of `Fin m` (the condition `A ∪ B ≠ ∅` is part
 of `Presentation`). -/
 abbrev Term (m : ℕ) : Type :=
   Finset (Fin m) × Finset (Fin m)
 
-/-- D5.3: `b` satisfies `t = (A,B)` if `b_l = true` for `l ∈ A` and `b_l = false` for `l ∈ B`. -/
+/-- `b` satisfies `t = (A,B)` if `b_l = true` for `l ∈ A` and `b_l = false` for `l ∈ B`. -/
 def Sat (b : Fin m → Bool) (t : Term m) : Prop :=
   (∀ l ∈ t.1, b l = true) ∧ ∀ l ∈ t.2, b l = false
 
-/-- D5.3: a DNF presentation of `G`: finite sets of terms `Pos_j` and `Neg_j` (each term with
+/-- A DNF presentation of `G`: finite sets of terms `Pos_j` and `Neg_j` (each term with
 `A ∪ B ≠ ∅`) such that `G(b)_j = true ⇔ b` satisfies some `t ∈ Pos_j`, and
 `G(b)_j = false ⇔ b` satisfies some `t ∈ Neg_j`. -/
 structure Presentation (G : (Fin m → Bool) → (Fin m → Bool)) where
@@ -52,15 +52,15 @@ structure Presentation (G : (Fin m → Bool) → (Fin m → Bool)) where
 def minterm (b : Fin m → Bool) : Term m :=
   (univ.filter fun l => b l = true, univ.filter fun l => b l = false)
 
-/-- D5.3: `rails(A,B) = { (l,true) : l ∈ A } ∪ { (l,false) : l ∈ B }`. -/
+/-- `rails(A,B) = { (l,true) : l ∈ A } ∪ { (l,false) : l ∈ B }`. -/
 def rails (t : Term m) : Finset (Fin m × Bool) :=
   t.1.image (fun l => (l, true)) ∪ t.2.image (fun l => (l, false))
 
-/-- D5.3: `enc(b) = { (l, b_l) : l < m }`. -/
+/-- `enc(b) = { (l, b_l) : l < m }`. -/
 def enc (b : Fin m → Bool) : Finset (Fin m × Bool) :=
   univ.image fun l => (l, b l)
 
-/-- D5.3: the successor sets of the dual-rail system:
+/-- The successor sets of the dual-rail system:
 `succ((j,true)) = { rails(t) : t ∈ Pos_j }` and `succ((j,false)) = { rails(t) : t ∈ Neg_j }`. -/
 def succSets {G : (Fin m → Bool) → (Fin m → Bool)} (P : Presentation G) :
     Fin m × Bool → Finset (Finset (Fin m × Bool))
@@ -73,7 +73,7 @@ theorem rails_nonempty {t : Term m} (ht : t.1 ∪ t.2 ≠ ∅) : (rails t).Nonem
   · exact ⟨(l, true), mem_union_left _ (mem_image_of_mem _ h)⟩
   · exact ⟨(l, false), mem_union_right _ (mem_image_of_mem _ h)⟩
 
-/-- D5.3: the dual-rail system `DR` of `G` (with presentation `P`) and `X_f = enc(b₀)`. -/
+/-- The dual-rail system `DR` of `G` (with presentation `P`) and `X_f = enc(b₀)`. -/
 def system (G : (Fin m → Bool) → (Fin m → Bool)) (P : Presentation G) (b₀ : Fin m → Bool) :
     FinRobust (Fin m × Bool) where
   succ := succSets P
@@ -114,7 +114,7 @@ theorem sat_minterm {b b' : Fin m → Bool} : Sat b (minterm b') ↔ b = b' := b
   · rintro rfl
     exact ⟨fun l hl => by simpa [minterm] using hl, fun l hl => by simpa [minterm] using hl⟩
 
-/-- D5.3: every `G` has a DNF presentation; the minterms of `G` form one:
+/-- Every `G` has a DNF presentation; the minterms of `G` form one:
 `Pos_j = { minterm(b) : G(b)_j = true }` and `Neg_j = { minterm(b) : G(b)_j = false }`. -/
 theorem exists_presentation [NeZero m] (G : (Fin m → Bool) → (Fin m → Bool)) :
     ∃ P : Presentation G, ∀ j,
@@ -148,7 +148,7 @@ theorem exists_presentation [NeZero m] (G : (Fin m → Bool) → (Fin m → Bool
 
 variable {G : (Fin m → Bool) → (Fin m → Bool)}
 
-/-- Theorem 5.4b: `CPre(enc b) = enc(G b)` for every `b`. -/
+/-- `CPre(enc b) = enc(G b)` for every `b`. -/
 theorem cpre_enc [NeZero m] (P : Presentation G) (b₀ b : Fin m → Bool) :
     (system G P b₀).cpre (enc b) = enc (G b) := by
   ext ⟨j, v⟩
@@ -162,14 +162,14 @@ theorem cpre_enc [NeZero m] (P : Presentation G) (b₀ b : Fin m → Bool) :
     rw [← P.pos_iff]
     exact eq_comm
 
-/-- Theorem 5.4b: `X_N = enc(G^N(b₀))` for every `N`. -/
+/-- `X_N = enc(G^N(b₀))` for every `N`. -/
 theorem orbit [NeZero m] (P : Presentation G) (b₀ : Fin m → Bool) (N : ℕ) :
     (system G P b₀).feas N = enc (G^[N] b₀) := by
   induction N with
   | zero => rfl
   | succ N ih => rw [FinRobust.feas_succ, ih, cpre_enc, Function.iterate_succ_apply']
 
-/-- Theorem 5.4b: `(∃ N ≥ 1, RSF_N) ⇔` the orbit `(G^N(b₀))_N` is eventually constant. -/
+/-- `(∃ N ≥ 1, RSF_N) ⇔` the orbit `(G^N(b₀))_N` is eventually constant. -/
 theorem rsf_iff [NeZero m] (P : Presentation G) (b₀ : Fin m → Bool) :
     (∃ (N : ℕ) (_ : NeZero N), (system G P b₀).RSF N) ↔
       ∃ K, ∀ N, K ≤ N → G^[N] b₀ = G^[K] b₀ := by

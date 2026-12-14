@@ -5,16 +5,16 @@ public import Mathlib.Tactic.TFAE
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
-# Theorems 1.2 and 1.3, and Theorem 1.4(iii) (realisation by finite digraphs)
+# Theorem 1(b), (c) and (d): realisation by finite digraphs
 
-* `MPC.realisation` (Theorem 1.2): every up-set `U ⊆ Ω` is `𝒯(P)` of a finite digraph problem.
-* `MPC.rung_implication_iff` (Theorem 1.3): for `p, q ∈ Ω`, `p ≤ q` iff `p ∈ 𝒯(P) ⇒ q ∈ 𝒯(P)`
+* `MPC.realisation` (Theorem 1(b)): every up-set `U ⊆ Ω` is `𝒯(P)` of a finite digraph problem.
+* `MPC.rung_implication_iff` (Theorem 1(c)): for `p, q ∈ Ω`, `p ≤ q` iff `p ∈ 𝒯(P) ⇒ q ∈ 𝒯(P)`
   for every problem, iff the same holds for every finite digraph problem.
-* `MPC.onset_pair_realised` (Theorem 1.4(iii)): every admissible pair `(N_S, N_T)` is realised by
+* `MPC.onset_pair_realised` (Theorem 1(d)): every admissible pair `(N_S, N_T)` is realised by
   a finite digraph problem. It lives in this module, not in `Ladder/Onsets.lean`, because its
-  proof uses Theorem 1.2.
+  proof uses Theorem 1(b).
 
-**Construction.** Let `β = β^U` (Theorem 1.1). If `β ≡ ∞`, then `U = ∅` and the 2-cycle realises
+**Construction.** Let `β = β^U` (Theorem 1(a)). If `β ≡ ∞`, then `U = ∅` and the 2-cycle realises
 it. Otherwise `β_a = 0` for large `a`, and `U` is realised by the disjoint union, over the
 columns `a` with `β_a ≥ 1`, of a *path gadget* whose rung `Λ(j,b)` fails exactly when `j ≤ a`
 and (`β_a = ∞` or `j + b < a + β_a`). The gadget is a path `v_M → ⋯ → v_0 ∈ T` with shortcuts
@@ -285,7 +285,7 @@ end Cycle
 
 end Digraph
 
-/-! ### Theorem 1.2 -/
+/-! ### Theorem 1(b) -/
 
 /-- Every admissible profile is the profile of a finite digraph problem:
 `Λ(a,b) ⇔ β_a ≤ b` for all `a, b`. -/
@@ -350,7 +350,7 @@ theorem exists_digraph_rung_iff (β : ℕ → ℕ∞) (hβ : IsAdmissibleProfile
     · rw [← hm, ENat.toNat_natCast] at hle
       omega
 
-/-- Theorem 1.2 (realisation): for every up-set `U ⊆ Ω` there is a finite digraph problem `P`
+/-- Theorem 1(b) (realisation): for every up-set `U ⊆ Ω` there is a finite digraph problem `P`
 with `𝒯(P) = U`. -/
 theorem realisation (S : Set (ℕ × ℕ)) (hS : IsUpSet S) :
     ∃ (V : Type) (_ : Fintype V) (E : V → V → Prop) (T : Set V),
@@ -359,9 +359,9 @@ theorem realisation (S : Set (ℕ × ℕ)) (hS : IsUpSet S) :
   obtain ⟨V, _, E, T, h⟩ := exists_digraph_rung_iff (profileOf S) hadm
   exact ⟨V, inferInstance, E, T, (trueRungs_eq_ofProfile_of h).trans hS'⟩
 
-/-! ### Theorem 1.3 -/
+/-! ### Theorem 1(c) -/
 
-/-- Theorem 1.3 (no further implications): for `p, q ∈ Ω` the following are equivalent:
+/-- Theorem 1(c) (no further implications): for `p, q ∈ Ω` the following are equivalent:
 (i) `p ≤ q`; (ii) for every problem `P` (over types in `Type`), `p ∈ 𝒯(P) ⇒ q ∈ 𝒯(P)`;
 (iii) for every finite digraph problem `P`, `p ∈ 𝒯(P) ⇒ q ∈ 𝒯(P)`. -/
 theorem rung_implication_iff (p q : ℕ × ℕ) (hp : p ∈ Omega) (hq : q ∈ Omega) :
@@ -382,9 +382,9 @@ theorem rung_implication_iff (p q : ℕ × ℕ) (hp : p ∈ Omega) (hq : q ∈ O
     exact hqT.2
   tfae_finish
 
-/-! ### Theorem 1.4(iii) -/
+/-! ### Theorem 1(d) -/
 
-/-- Theorem 1.4(iii): let `p, q ∈ ℕ∞` with `1 ≤ p ≤ q` and `(p = 1 ⇒ q = 1)`. Then some finite
+/-- Theorem 1(d): let `p, q ∈ ℕ∞` with `1 ≤ p ≤ q` and `(p = 1 ⇒ q = 1)`. Then some finite
 digraph problem has `N_S = p` and `N_T = q`. -/
 theorem onset_pair_realised (p q : ℕ∞) (hp : 1 ≤ p) (hpq : p ≤ q) (h1 : p = 1 → q = 1) :
     ∃ (V : Type) (_ : Fintype V) (E : V → V → Prop) (T : Set V),

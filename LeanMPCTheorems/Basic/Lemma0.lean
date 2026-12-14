@@ -3,14 +3,14 @@ module
 public import LeanMPCTheorems.Basic.Problem
 
 /-!
-# Lemma 0: splitting, Bellman, reach
+# Splitting, Bellman equation, reach sets
 
-* Lemma 0(a) (splitting): `MPC.Problem.adm_append_iff`, `MPC.Problem.cost_append`, with
+* Splitting: `MPC.Problem.adm_append_iff`, `MPC.Problem.cost_append`, with
   `Pre_k` = `MPC.Problem.Pre` and `C_k` = `MPC.Problem.prefixCost`.
-* Lemma 0(b) (Bellman): `MPC.Problem.value_succ`.
-* Lemma 0(c) (reach): `MPC.Problem.reach_succ_subset`, `MPC.Problem.mem_reach_iff`.
+* Bellman equation: `MPC.Problem.value_succ`.
+* Reach sets: `MPC.Problem.reach_succ_subset`, `MPC.Problem.mem_reach_iff`.
 
-The proofs go through the explicit form of D0.2 (`MPC.Problem.adm_iff_explicit`,
+The proofs go through the explicit forms of admissibility and cost (`MPC.Problem.adm_iff_explicit`,
 `MPC.Problem.cost_eq_explicit`): prefix states are indexed by `ℕ`, which avoids casts between
 `Fin (k + m)` and the lengths of the pieces.
 -/
@@ -37,27 +37,27 @@ namespace Problem
 
 variable {X U : Type*} (P : Problem X U)
 
-/-- Lemma 0(a): `Pre_k(x,p) :⇔ ∀ i < k, (s_i,p_i) ∈ Z`, where `s` are the prefix states of `p`
+/-- `Pre_k(x,p) :⇔ ∀ i < k, (s_i,p_i) ∈ Z`, where `s` are the prefix states of `p`
 at `x`. -/
 def Pre (k : ℕ) (x : X) (p : Fin k → U) : Prop :=
   ∀ i : Fin k, (P.prefixState x p i, p i) ∈ P.Z
 
-/-- Lemma 0(a): `C_k(x,p) = Σ_{i<k} ℓ(s_i,p_i)`, where `s` are the prefix states of `p` at `x`. -/
+/-- `C_k(x,p) = Σ_{i<k} ℓ(s_i,p_i)`, where `s` are the prefix states of `p` at `x`. -/
 def prefixCost (k : ℕ) (x : X) (p : Fin k → U) : ℝ :=
   ∑ i : Fin k, P.ℓ (P.prefixState x p i) (p i)
 
-/-- The explicit form of D0.2 in terms of `Pre` and `φ`. -/
+/-- The explicit form of admissibility in terms of `Pre` and `φ`. -/
 theorem adm_iff_pre (N : ℕ) (x : X) (u : Fin N → U) :
     P.Adm N x u ↔ P.Pre N x u ∧ P.finalState N x u ∈ P.Xf := by
   rw [finalState_eq_prefixState]
   exact P.adm_iff_explicit N x u
 
-/-- The explicit form of D0.2 in terms of `C` and `φ`. -/
+/-- The explicit form of the cost in terms of `C` and `φ`. -/
 theorem cost_eq_prefixCost (N : ℕ) (x : X) (u : Fin N → U) :
     P.cost N x u = P.prefixCost N x u + P.Vf (P.finalState N x u) := by
   rw [cost_eq_explicit, finalState_eq_prefixState, prefixCost, add_comm]
 
-/-! ### Lemma 0(a): splitting -/
+/-! ### Splitting -/
 
 section Append
 
@@ -119,19 +119,19 @@ theorem prefixCost_append (x : X) (p : Fin k → U) (q : Fin m → U) :
   · refine Finset.sum_congr rfl fun j _ => ?_
     rw [Fin.val_natAdd, Fin.append_right, P.prefixState_append_right x p q j.isLt.le]
 
-/-- Lemma 0(a) (splitting, admissibility):
+/-- Splitting, admissibility:
 `Adm_{k+m}(x, Fin.append p q) ⇔ Pre_k(x,p) ∧ Adm_m(φ_k(x,p), q)`. -/
 theorem adm_append_iff (x : X) (p : Fin k → U) (q : Fin m → U) :
     P.Adm (k + m) x (Fin.append p q) ↔ P.Pre k x p ∧ P.Adm m (P.finalState k x p) q := by
   rw [adm_iff_pre, adm_iff_pre, pre_append_iff, finalState_append, and_assoc]
 
-/-- The cost splitting of Lemma 0(a) holds for every pair of plans (admissible or not):
+/-- The cost splitting holds for every pair of plans (admissible or not):
 `J_{k+m}(x, Fin.append p q) = C_k(x,p) + J_m(φ_k(x,p), q)`. -/
 theorem cost_append_eq (x : X) (p : Fin k → U) (q : Fin m → U) :
     P.cost (k + m) x (Fin.append p q) = P.prefixCost k x p + P.cost m (P.finalState k x p) q := by
   rw [cost_eq_prefixCost, cost_eq_prefixCost, prefixCost_append, finalState_append, add_assoc]
 
-/-- Lemma 0(a) (splitting, cost): in the case `Adm_{k+m}(x, Fin.append p q)`,
+/-- Splitting, cost: in the case `Adm_{k+m}(x, Fin.append p q)`,
 `J_{k+m}(x, Fin.append p q) = C_k(x,p) + J_m(φ_k(x,p), q)`.
 (The identity holds without the hypothesis: `MPC.Problem.cost_append_eq`.) -/
 theorem cost_append (x : X) (p : Fin k → U) (q : Fin m → U) :
@@ -196,14 +196,14 @@ theorem cost_snoc (x : X) (p : Fin b → U) (a : U) :
 
 end Snoc
 
-/-! ### Lemma 0(b): Bellman -/
+/-! ### Bellman equation -/
 
 /-- A real constant added to a value distributes over the defining infimum. -/
 theorem coe_add_value (c : ℝ) (N : ℕ) (y : X) :
     (c : EReal) + P.value N y = ⨅ v ∈ P.admSet N y, ((c : EReal) + P.cost N y v) := by
   simp only [value, ereal_coe_add_iInf]
 
-/-- Lemma 0(b) (Bellman): `V_{N+1}(x) = ⨅_{u : (x,u) ∈ Z} (ℓ(x,u) + V_N(f(x,u)))` in `EReal`. -/
+/-- Bellman equation: `V_{N+1}(x) = ⨅_{u : (x,u) ∈ Z} (ℓ(x,u) + V_N(f(x,u)))` in `EReal`. -/
 theorem value_succ (N : ℕ) (x : X) :
     P.value (N + 1) x =
       ⨅ (u : U) (_ : (x, u) ∈ P.Z), ((P.ℓ x u : EReal) + P.value N (P.f x u)) := by
@@ -225,9 +225,9 @@ theorem value_succ (N : ℕ) (x : X) :
           add_le_add le_rfl (P.value_le_cost hu.2)
       _ = P.cost (N + 1) x u := by rw [cost, EReal.coe_add]
 
-/-! ### Lemma 0(c): reach -/
+/-! ### Reach sets -/
 
-/-- Lemma 0(c) (reach): `R_{b+1} ⊆ R_b`. -/
+/-- `R_{b+1} ⊆ R_b`. -/
 theorem reach_succ_subset (b : ℕ) : P.reach (b + 1) ⊆ P.reach b := by
   induction b with
   | zero => exact Set.subset_univ _
@@ -235,7 +235,7 @@ theorem reach_succ_subset (b : ℕ) : P.reach (b + 1) ⊆ P.reach b := by
     rintro y ⟨x, hx, u, hxu, rfl⟩
     exact ⟨x, ih hx, u, hxu, rfl⟩
 
-/-- Lemma 0(c) (reach): `s ∈ R_b ⇔ ∃ x ∃ p : Fin b → U, Pre_b(x,p) ∧ φ_b(x,p) = s`. -/
+/-- `s ∈ R_b ⇔ ∃ x ∃ p : Fin b → U, Pre_b(x,p) ∧ φ_b(x,p) = s`. -/
 theorem mem_reach_iff (b : ℕ) (s : X) :
     s ∈ P.reach b ↔ ∃ x, ∃ p : Fin b → U, P.Pre b x p ∧ P.finalState b x p = s := by
   induction b generalizing s with

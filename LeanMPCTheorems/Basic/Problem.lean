@@ -5,17 +5,17 @@ public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
-# D0.1–D0.3: problems, plans, costs, values, reach sets
+# Problems, plans, costs, values, reach sets
 
-Common setting (D0.1–D0.3).
+The setting of Section 2.
 
-* `MPC.Problem` — D0.1.
-* `MPC.Problem.finalState` (φ), `MPC.Problem.Adm`, `MPC.Problem.cost` (J) — D0.2, defined by
+* `MPC.Problem`: the problem `P = (X, U, f, Z, ℓ, V_f, X_f)`.
+* `MPC.Problem.finalState` (φ), `MPC.Problem.Adm`, `MPC.Problem.cost` (J), defined by
   recursion on the horizon; `MPC.Problem.admSet` (A_N), `MPC.Problem.value` (V_N),
-  `MPC.Problem.feasible` (X_N) — D0.2.
-* `MPC.Problem.prefixState` — the prefix states `s_i` of D0.2, and the explicit form of D0.2:
-  `MPC.Problem.adm_iff_explicit`, `MPC.Problem.cost_eq_explicit`.
-* `MPC.Problem.reach` (R_b), `MPC.Problem.R` (R = R_1) — D0.3.
+  `MPC.Problem.feasible` (X_N).
+* `MPC.Problem.prefixState`: the prefix states `s_i = φ_i(x,u)`, and the explicit forms of
+  admissibility and cost: `MPC.Problem.adm_iff_explicit`, `MPC.Problem.cost_eq_explicit`.
+* `MPC.Problem.reach` (R_b), `MPC.Problem.R` (R = R_1).
 
 Plans of length `N` are tuples `Fin N → U`; input `0` is applied first.
 Costs of plans are real numbers; optimal values are `EReal` with `⨅`.
@@ -25,7 +25,7 @@ Costs of plans are real numbers; optimal values are `EReal` with `⨅`.
 
 namespace MPC
 
-/-- D0.1 (problem). A problem `P = (X, U, f, Z, ℓ, V_f, X_f)` over arbitrary state and input
+/-- A problem `P = (X, U, f, Z, ℓ, V_f, X_f)` over arbitrary state and input
 types, without topology, compactness or sign assumptions. -/
 structure Problem (X U : Type*) where
   /-- dynamics `f : X → U → X` -/
@@ -43,50 +43,50 @@ namespace Problem
 
 variable {X U : Type*} (P : Problem X U)
 
-/-! ### D0.2: plans, admissibility, cost, value -/
+/-! ### Plans, admissibility, cost, value -/
 
-/-- D0.2 (final state): `φ_0(x,u) = x` and `φ_{N+1}(x,u) = φ_N(f(x,u₀), tail u)`. -/
+/-- Final state: `φ_0(x,u) = x` and `φ_{N+1}(x,u) = φ_N(f(x,u₀), tail u)`. -/
 def finalState : (N : ℕ) → X → (Fin N → U) → X
   | 0, x, _ => x
   | N + 1, x, u => finalState N (P.f x (u 0)) (Fin.tail u)
 
-/-- D0.2 (admissibility): `Adm_0(x,u) :⇔ x ∈ X_f` and
+/-- Admissibility: `Adm_0(x,u) :⇔ x ∈ X_f` and
 `Adm_{N+1}(x,u) :⇔ (x,u₀) ∈ Z ∧ Adm_N(f(x,u₀), tail u)`. -/
 def Adm : (N : ℕ) → X → (Fin N → U) → Prop
   | 0, x, _ => x ∈ P.Xf
   | N + 1, x, u => (x, u 0) ∈ P.Z ∧ Adm N (P.f x (u 0)) (Fin.tail u)
 
-/-- D0.2 (cost): `J_0(x,u) = V_f(x)` and `J_{N+1}(x,u) = ℓ(x,u₀) + J_N(f(x,u₀), tail u)`. -/
+/-- Cost: `J_0(x,u) = V_f(x)` and `J_{N+1}(x,u) = ℓ(x,u₀) + J_N(f(x,u₀), tail u)`. -/
 def cost : (N : ℕ) → X → (Fin N → U) → ℝ
   | 0, x, _ => P.Vf x
   | N + 1, x, u => P.ℓ x (u 0) + cost N (P.f x (u 0)) (Fin.tail u)
 
-/-- D0.2 (admissible plans): `A_N(x) = { u : Adm_N(x,u) }`. -/
+/-- Admissible plans: `A_N(x) = { u : Adm_N(x,u) }`. -/
 def admSet (N : ℕ) (x : X) : Set (Fin N → U) :=
   {u | P.Adm N x u}
 
-/-- D0.2 (value): `V_N(x) = ⨅_{u ∈ A_N(x)} J_N(x,u) ∈ EReal` (the empty infimum is `⊤`). -/
+/-- Optimal value (2): `V_N(x) = ⨅_{u ∈ A_N(x)} J_N(x,u) ∈ EReal` (the empty infimum is `⊤`). -/
 noncomputable def value (N : ℕ) (x : X) : EReal :=
   ⨅ u ∈ P.admSet N x, (P.cost N x u : EReal)
 
-/-- D0.2 (feasible set): `X_N = { x : A_N(x) ≠ ∅ }`. -/
+/-- Feasible set: `X_N = { x : A_N(x) ≠ ∅ }`. -/
 def feasible (N : ℕ) : Set X :=
   {x | P.admSet N x ≠ ∅}
 
-/-! ### D0.3: reach sets -/
+/-! ### Reach sets -/
 
-/-- D0.3 (reach sets): `R_0 = X` and `R_{b+1} = { f(x,u) : x ∈ R_b, (x,u) ∈ Z }`. -/
+/-- Reach sets: `R_0 = X` and `R_{b+1} = { f(x,u) : x ∈ R_b, (x,u) ∈ Z }`. -/
 def reach : ℕ → Set X
   | 0 => Set.univ
   | b + 1 => {y | ∃ x ∈ reach b, ∃ u, (x, u) ∈ P.Z ∧ P.f x u = y}
 
-/-- D0.3: the one-step reach set `R = R_1`. -/
+/-- The one-step reach set `R = R_1`. -/
 def R : Set X :=
   P.reach 1
 
-/-! ### Prefix states and the explicit form of D0.2 -/
+/-! ### Prefix states and the explicit forms of admissibility and cost -/
 
-/-- D0.2 (prefix states): `s_0 = x` and `s_{i+1} = f(s_i, u_i)` for `i < N`.
+/-- Prefix states: `s_0 = x` and `s_{i+1} = f(s_i, u_i)` for `i < N`.
 The sequence is indexed by `ℕ`; for `i ≥ N` it stays at `s_N` (only the
 values `s_i` with `i ≤ N` are used). -/
 def prefixState {N : ℕ} (x : X) (u : Fin N → U) : ℕ → X
@@ -170,7 +170,7 @@ theorem mem_reach_succ {b : ℕ} {y : X} :
 
 end API
 
-/-- D0.2, explicit form of admissibility:
+/-- Explicit form of admissibility:
 `u ∈ A_N(x) ⇔ (∀ i < N, (s_i,u_i) ∈ Z) ∧ s_N ∈ X_f`, where `s` are the prefix states. -/
 theorem adm_iff_explicit (N : ℕ) (x : X) (u : Fin N → U) :
     u ∈ P.admSet N x ↔
@@ -183,7 +183,7 @@ theorem adm_iff_explicit (N : ℕ) (x : X) (u : Fin N → U) :
     simp only [admSet, Set.mem_ofPred_eq, Adm, ih, Fin.forall_fin_succ, Fin.val_zero,
       prefixState_zero, Fin.val_succ, P.prefixState_succ_eq_tail, Fin.tail, and_assoc]
 
-/-- D0.2, explicit form of the cost: `J_N(x,u) = V_f(s_N) + Σ_{i<N} ℓ(s_i,u_i)`. -/
+/-- Explicit form of the cost (1): `J_N(x,u) = V_f(s_N) + Σ_{i<N} ℓ(s_i,u_i)`. -/
 theorem cost_eq_explicit (N : ℕ) (x : X) (u : Fin N → U) :
     P.cost N x u = P.Vf (P.prefixState x u N) + ∑ i : Fin N, P.ℓ (P.prefixState x u i) (u i) := by
   induction N generalizing x with

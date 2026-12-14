@@ -3,10 +3,10 @@ module
 public import LeanMPCTheorems.Robust.Finite
 
 /-!
-# The dual-rail counter `C_k` (D5.2); Theorem 5.2
+# The dual-rail counter `C_k`
 
 States `Fin k × Bool`, with `p_i = (i, true)` ("bit `i` is 1") and `q_i = (i, false)`.
-`enc(c) = { (i, testBit c i) : i < k }`. Theorem 5.2: `X_N = enc(min(N, 2^k − 1))` and
+`enc(c) = { (i, testBit c i) : i < k }`. Then `X_N = enc(min(N, 2^k − 1))` and
 `N^r_S(C_k) = 2^k = 2^{n/2}` with `n = 2k`.
 
 The key arithmetic fact is the carry rule `testBit_succ_eq`: bit `i` of `c + 1` is bit `i` of `c`,
@@ -57,7 +57,7 @@ theorem testBit_succ_eq (c i : ℕ) :
 
 variable (k : ℕ)
 
-/-- D5.2: `enc(c) = { (i, testBit c i) : i < k }`. -/
+/-- `enc(c) = { (i, testBit c i) : i < k }`. -/
 def enc (c : ℕ) : Finset (Fin k × Bool) :=
   univ.image fun i => (i, c.testBit i)
 
@@ -65,7 +65,7 @@ def enc (c : ℕ) : Finset (Fin k × Bool) :=
 def ps (J : Finset (Fin k)) : Finset (Fin k × Bool) :=
   J.image fun j => (j, true)
 
-/-- D5.2: the successor sets of `C_k`:
+/-- The successor sets of `C_k`:
 `succ(p_i) = { {p_0,…,p_{k−1}} } ∪ { {p_i, q_j} : j < i } ∪ { {q_i, p_0,…,p_{i−1}} }` and
 `succ(q_i) = { {q_i, q_j} : j < i } ∪ { {p_0,…,p_i, q_m} : i < m < k }`. -/
 def succSets : Fin k × Bool → Finset (Finset (Fin k × Bool))
@@ -76,7 +76,7 @@ def succSets : Fin k × Bool → Finset (Finset (Fin k × Bool))
     ((univ.filter (· < i)).image fun j => {(i, false), (j, false)}) ∪
       ((univ.filter (i < ·)).image fun m => insert (m, false) (ps k (univ.filter (· ≤ i))))
 
-/-- D5.2: the dual-rail counter `C_k` (`k ≥ 1`), with `X_f = enc(0)`. -/
+/-- The dual-rail counter `C_k` (`k ≥ 1`), with `X_f = enc(0)`. -/
 def system [NeZero k] : FinRobust (Fin k × Bool) where
   succ := succSets k
   ne := by
@@ -265,7 +265,7 @@ theorem cpre_enc [NeZero k] {c : ℕ} (hc : c < 2 ^ k) :
     · rw [exists_succ_true]
       exact iff_of_true (Or.inl hall) (hall i).symm
 
-/-- Theorem 5.2: for `C_k`, `X_N = enc(min(N, 2^k − 1))` for every `N`. -/
+/-- For `C_k`, `X_N = enc(min(N, 2^k − 1))` for every `N`. -/
 theorem orbit [NeZero k] (N : ℕ) : (system k).feas N = enc k (min N (2 ^ k - 1)) := by
   have hpos := Nat.one_le_two_pow (n := k)
   induction N with
@@ -275,7 +275,7 @@ theorem orbit [NeZero k] (N : ℕ) : (system k).feas N = enc k (min N (2 ^ k - 1
     congr 1
     split_ifs <;> omega
 
-/-- Theorem 5.2: `N^r_S(C_k) = 2^k`; here `n = |Fin k × Bool| = 2k`, so `N^r_S = 2^{n/2}`. -/
+/-- `N^r_S(C_k) = 2^k`; here `n = |Fin k × Bool| = 2k`, so `N^r_S = 2^{n/2}`. -/
 theorem onset [NeZero k] :
     (system k).onset = 2 ^ k ∧ Fintype.card (Fin k × Bool) = 2 * k ∧
       (system k).onset = 2 ^ (Fintype.card (Fin k × Bool) / 2) := by

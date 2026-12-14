@@ -3,14 +3,14 @@ module
 public import LeanMPCTheorems.Basic.Lemma0
 
 /-!
-# D0.4–D0.8: terminal laws, `S_N`, `WTC_N`, special classes, closed loop
+# Terminal laws, `S_N`, `WTC_N`, special classes, closed loop
 
-* D0.4: `MPC.Problem.TerminalLawAt`, `MPC.Problem.TerminalLaw` (conditions (4)–(6)).
-* D0.5: `MPC.Problem.ShiftProp` (`S_N`, for `N ≥ 1`, written `[NeZero N]`).
-* D0.6: `MPC.Problem.WTC` (`WTC_N`).
-* D0.7: `MPC.Problem.IsFeasibilityOnly`, `MPC.Problem.feasibilityOnly`,
+* Terminal laws: `MPC.Problem.TerminalLawAt`, `MPC.Problem.TerminalLaw` (conditions (3)–(5)).
+* Definition 1: `MPC.Problem.ShiftProp` (`S_N`, for `N ≥ 1`, written `[NeZero N]`) and
+  `MPC.Problem.WTC` (`WTC_N`).
+* Special classes: `MPC.Problem.IsFeasibilityOnly`, `MPC.Problem.feasibilityOnly`,
   `MPC.Problem.StrongFeasible`, `MPC.Digraph.problem` (`P(V,E,T)`).
-* D0.8: `MPC.Problem.shiftedPlan` (`u⁺`), `MPC.Problem.IsClosedLoop`
+* Closed loop: `MPC.Problem.shiftedPlan` (`u⁺`, the shifted plan (6)), `MPC.Problem.IsClosedLoop`
   (horizon `N = M + 1 ≥ 1`).
 
 Further lemmas: `MPC.Problem.strongFeasible_iff`,
@@ -23,7 +23,7 @@ The hypothesis `N ≥ 1` is written `[NeZero N]`; `MPC.neZero_iff_one_le` relate
 
 namespace MPC
 
-/-- The hypothesis "`N ≥ 1`" of D0.5 and D0.7 is the instance `[NeZero N]`
+/-- The hypothesis "`N ≥ 1`" of `S_N` and of strong feasibility is the instance `[NeZero N]`
 (which provides the first index `0 : Fin N`). The two formulations are equivalent. -/
 theorem neZero_iff_one_le (N : ℕ) : NeZero N ↔ 1 ≤ N := by
   rw [neZero_iff, Nat.one_le_iff_ne_zero]
@@ -32,21 +32,21 @@ namespace Problem
 
 variable {X U : Type*} (P : Problem X U)
 
-/-! ### D0.4: terminal law -/
+/-! ### Terminal law -/
 
-/-- D0.4: `κ_f` satisfies (4)–(6) at the state `x`:
-(4) `(x, κ_f(x)) ∈ Z`; (5) `f(x, κ_f(x)) ∈ X_f`; (6) `ℓ(x, κ_f(x)) + V_f(f(x, κ_f(x))) ≤ V_f(x)`. -/
+/-- `κ_f` satisfies (3)–(5) at the state `x`:
+(3) `(x, κ_f(x)) ∈ Z`; (4) `f(x, κ_f(x)) ∈ X_f`; (5) `ℓ(x, κ_f(x)) + V_f(f(x, κ_f(x))) ≤ V_f(x)`. -/
 def TerminalLawAt (κf : X → U) (x : X) : Prop :=
   (x, κf x) ∈ P.Z ∧ P.f x (κf x) ∈ P.Xf ∧ P.ℓ x (κf x) + P.Vf (P.f x (κf x)) ≤ P.Vf x
 
-/-- D0.4 (terminal law): `κ_f : X → U` satisfies (4)–(6) on `S ⊆ X` if every `x ∈ S`
-satisfies (4)–(6). -/
+/-- Terminal law: `κ_f : X → U` satisfies (3)–(5) on `S ⊆ X` if every `x ∈ S`
+satisfies (3)–(5). -/
 def TerminalLaw (κf : X → U) (S : Set X) : Prop :=
   ∀ x ∈ S, P.TerminalLawAt κf x
 
-/-! ### D0.5: shift property -/
+/-! ### Shift property (Definition 1) -/
 
-/-- D0.5 (shift property `S_N`, `N ≥ 1`):
+/-- Shift property `S_N` (Definition 1), `N ≥ 1`:
 `∀x ∀u ∈ A_N(x) ∀δ > 0 ∃v ∈ A_N(f(x,u₀)): J_N(f(x,u₀),v) ≤ J_N(x,u) − ℓ(x,u₀) + δ`.
 The hypothesis `N ≥ 1` is the instance `[NeZero N]`, which provides the index `0 : Fin N`. -/
 def ShiftProp (N : ℕ) [NeZero N] : Prop :=
@@ -54,22 +54,21 @@ def ShiftProp (N : ℕ) [NeZero N] : Prop :=
     ∃ v ∈ P.admSet N (P.f x (u 0)),
       P.cost N (P.f x (u 0)) v ≤ P.cost N x u - P.ℓ x (u 0) + δ
 
-/-! ### D0.6: horizon-`N` weak terminal condition -/
+/-! ### Weak terminal condition (Definition 1) -/
 
-/-- D0.6 (horizon-`N` weak terminal condition `WTC_N`, `N ∈ ℕ`):
-`∀y ∈ X_f ∩ R_N ∀δ > 0 ∃v: (y,v) ∈ Z ∧ f(y,v) ∈ X_f ∧ ℓ(y,v) + V_f(f(y,v)) ≤ V_f(y) + δ`.
-`WTC 1` is the weak terminal condition of the LeanMPC paper. -/
+/-- Weak terminal condition `WTC_N` (Definition 1), for `N ∈ ℕ`:
+`∀y ∈ X_f ∩ R_N ∀δ > 0 ∃v: (y,v) ∈ Z ∧ f(y,v) ∈ X_f ∧ ℓ(y,v) + V_f(f(y,v)) ≤ V_f(y) + δ`. -/
 def WTC (N : ℕ) : Prop :=
   ∀ y ∈ P.Xf ∩ P.reach N, ∀ δ : ℝ, 0 < δ →
     ∃ v : U, (y, v) ∈ P.Z ∧ P.f y v ∈ P.Xf ∧ P.ℓ y v + P.Vf (P.f y v) ≤ P.Vf y + δ
 
-/-! ### D0.7: special classes -/
+/-! ### Special classes -/
 
-/-- D0.7: `P` is a feasibility-only problem: `ℓ ≡ 0` and `V_f ≡ 0`. -/
+/-- `P` is a feasibility-only problem: `ℓ ≡ 0` and `V_f ≡ 0`. -/
 def IsFeasibilityOnly : Prop :=
   (∀ x u, P.ℓ x u = 0) ∧ ∀ x, P.Vf x = 0
 
-/-- D0.7: the feasibility-only version of `P`: the same `f`, `Z` and `X_f`, with `ℓ ≡ 0` and
+/-- The feasibility-only version of `P`: the same `f`, `Z` and `X_f`, with `ℓ ≡ 0` and
 `V_f ≡ 0`. -/
 def feasibilityOnly : Problem X U where
   f := P.f
@@ -78,7 +77,7 @@ def feasibilityOnly : Problem X U where
   Vf := fun _ => 0
   Xf := P.Xf
 
-/-- D0.7: strong feasibility at `N` (`N ≥ 1`) is `S_N` of the feasibility-only version. -/
+/-- Strong feasibility at `N` (`N ≥ 1`) is `S_N` of the feasibility-only version. -/
 def StrongFeasible (N : ℕ) [NeZero N] : Prop :=
   P.feasibilityOnly.ShiftProp N
 
@@ -123,14 +122,14 @@ theorem strongFeasible_iff (N : ℕ) [NeZero N] :
     change (0 : ℝ) ≤ 0 - 0 + δ
     linarith
 
-/-! ### D0.8: closed-loop sequences -/
+/-! ### Closed-loop sequences -/
 
-/-- D0.8 (shifted plan), horizon `N = M + 1`: `u⁺ = Fin.snoc (tail u) (κ_f(φ_N(x,u)))`, i.e.
+/-- The shifted plan (6), horizon `N = M + 1`: `u⁺ = Fin.snoc (tail u) (κ_f(φ_N(x,u)))`, that is
 `(u_1, …, u_{N−1}, κ_f(φ_N(x,u)))`. -/
 def shiftedPlan (M : ℕ) (κf : X → U) (x : X) (u : Fin (M + 1) → U) : Fin (M + 1) → U :=
   Fin.snoc (Fin.tail u) (κf (P.finalState (M + 1) x u))
 
-/-- D0.8 (closed-loop sequence; Definition 1 of the LeanMPC paper), horizon `N = M + 1 ≥ 1`:
+/-- Closed-loop sequence, horizon `N = M + 1 ≥ 1`:
 for every `k`, `x_{k+1} = f(x_k, u_k 0)`, and if the shifted plan `u_k⁺` of `u_k` at `x_k` lies in
 `A_N(x_{k+1})`, then `u_{k+1} ∈ A_N(x_{k+1})` and `J_N(x_{k+1},u_{k+1}) ≤ J_N(x_{k+1},u_k⁺)`. -/
 def IsClosedLoop (M : ℕ) (κf : X → U) (x : ℕ → X) (u : ℕ → Fin (M + 1) → U) : Prop :=
@@ -154,7 +153,7 @@ theorem shiftedPlan_last :
   rw [shiftedPlan, Fin.snoc_last]
 
 /-- For an admissible `u`, the shifted plan is admissible at `f(x,u₀)` iff `κ_f` satisfies
-(4) and (5) at `φ_N(x,u)`. -/
+(3) and (4) at `φ_N(x,u)`. -/
 theorem shiftedPlan_mem_admSet_iff (hu : u ∈ P.admSet (M + 1) x) :
     P.shiftedPlan M κf x u ∈ P.admSet (M + 1) (P.f x (u 0)) ↔
       (P.finalState (M + 1) x u, κf (P.finalState (M + 1) x u)) ∈ P.Z ∧
@@ -176,7 +175,7 @@ theorem cost_shiftedPlan :
   simp only [finalState]
   ring
 
-/-- If `u ∈ A_N(x)` and `κ_f` satisfies (4)–(6) at `φ_N(x,u)`, then `u⁺ ∈ A_N(f(x,u₀))` and
+/-- If `u ∈ A_N(x)` and `κ_f` satisfies (3)–(5) at `φ_N(x,u)`, then `u⁺ ∈ A_N(f(x,u₀))` and
 `J_N(f(x,u₀),u⁺) ≤ J_N(x,u) − ℓ(x,u₀)`. -/
 theorem shiftedPlan_of_terminalLawAt (hu : u ∈ P.admSet (M + 1) x)
     (hκ : P.TerminalLawAt κf (P.finalState (M + 1) x u)) :
@@ -190,11 +189,11 @@ end ShiftedPlan
 
 end Problem
 
-/-! ### D0.7: digraph problems -/
+/-! ### Digraph problems -/
 
 namespace Digraph
 
-/-- D0.7 (digraph problem `P(V,E,T)`), for a finite type `V`, a relation `E` on `V` and
+/-- Digraph problem `P(V,E,T)` (Section 3), for a finite type `V`, a relation `E` on `V` and
 `T ⊆ V`: `X = U = V`, `f(x,u) = u`, `Z = { (x,u) : E x u }`, `ℓ ≡ 0`, `V_f ≡ 0`, `X_f = T`. -/
 def problem (V : Type*) [Fintype V] (E : V → V → Prop) (T : Set V) : Problem V V where
   f := fun _ u => u
@@ -218,7 +217,7 @@ theorem prefixState_eq {N : ℕ} (x : V) (u : Fin N → V) {i : ℕ} (hi : i ≤
     rw [Problem.prefixState_succ_of_lt _ _ _ (Nat.lt_of_succ_le hi)]
     rfl
 
-/-- D0.7 ("its plans are walks"): `u ∈ A_N(x)` iff the vertex sequence
+/-- The plans of a digraph problem are walks: `u ∈ A_N(x)` iff the vertex sequence
 `w = (x, u_0, …, u_{N−1})` is a walk of `E` (`E w_i w_{i+1}` for `i < N`) that ends in `T`. -/
 theorem adm_iff_walk {N : ℕ} (x : V) (u : Fin N → V) :
     (problem V E T).Adm N x u ↔

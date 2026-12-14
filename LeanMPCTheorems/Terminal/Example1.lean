@@ -6,15 +6,17 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
-# Theorem 3.6 (Example 1 of the LeanMPC paper)
+# The system of Example 1
 
 `X = U = ℝ`, `Z = { (x,u) : 0 ≤ u ≤ 1/4 }`, `f(x,u) = −(x² − u)²`, `ℓ(x,u) = u²`, `V_f ≡ 0`.
-`P[S]` is `problem.withTerminal S` (D3); the terminal set of `problem` itself is `Set.univ` and
-plays no role.
+`P[S]` is `problem.withTerminal S`; the terminal set of `problem` itself is `Set.univ` and
+plays no role. Example 1 is `P[[0,1]]`, stated with `U = ℝ` and the input constraint in `Z`,
+which gives the same admissible transitions; its statements are proved in
+`LeanMPCTheorems/EveryHorizon.lean`.
 
-* (a) `reach_eq`, `feasible_eq`, `q_strictMono`, `q_tendsto`, `iUnion_feasible`;
-* (b) `classical`, `zero_unique_optimal`;
-* (c) `closedLoop`.
+* `P[[0,1]]`: `reach_eq` (`R = (−∞,0]`), `feasible_eq`, `q_strictMono`, `q_tendsto`,
+  `iUnion_feasible`, `closedLoop`;
+* `P[ℝ]`: `classical`, `zero_unique_optimal`.
 
 The sequence `q_N` (`N ≥ 1`) is the function `q : ℕ → ℝ` with `q 0 = 0` and
 `q (N+1) = 1/4 + √√(q N)`, so that `q 1 = 1/4` (`q_one`) and `q_{N+1} = 1/4 + q_N^{1/4}`.
@@ -29,7 +31,7 @@ namespace Example1
 
 open Set Filter Topology
 
-/-- Theorem 3.6: the system of Example 1 (terminal set `Set.univ`; `P[S]` is `withTerminal S`). -/
+/-- The system of Example 1 (terminal set `Set.univ`; `P[S]` is `withTerminal S`). -/
 noncomputable def problem : Problem ℝ ℝ where
   f x u := -(x ^ 2 - u) ^ 2
   Z := {p | 0 ≤ p.2 ∧ p.2 ≤ 1 / 4}
@@ -154,9 +156,9 @@ theorem fixed_unique {r : ℝ} (hr : 0 < r) (h : r = 1 / 4 + √(√r)) : r = qI
     _ = (√(√qInf)) ^ 4 := by rw [hst]
     _ = qInf := fourth_root_pow qInf_pos.le
 
-/-! ### Theorem 3.6(a) -/
+/-! ### Reach set and feasible sets -/
 
-/-- Theorem 3.6(a): `R = (−∞,0]`, so for `S = [0,1]`, `S ∩ R = {0}`. -/
+/-- Example 1: `R = (−∞,0]`, so for `S = [0,1]`, `S ∩ R = {0}`. -/
 theorem reach_eq : problem.R = Iic 0 ∧ Icc 0 1 ∩ problem.R = {0} := by
   have hR : problem.R = Iic 0 := by
     ext y
@@ -213,7 +215,7 @@ theorem mem_feasible_iff_sq (N : ℕ) (x : ℝ) :
     simp only [mem_Z, f_eq, ih, neg_sq, fourth_le_iff (q_nonneg _)]
     exact exists_input_iff (sq_nonneg x) (Real.sqrt_nonneg _)
 
-/-- Theorem 3.6(a): for `P[[0,1]]` and every `N ≥ 1`, `X_N = [−√q_N, √q_N]`. -/
+/-- For `P[[0,1]]` and every `N ≥ 1`, `X_N = [−√q_N, √q_N]`. -/
 theorem feasible_eq : ∀ N : ℕ, 1 ≤ N →
     (problem.withTerminal (Icc 0 1)).feasible N = Icc (-√(q N)) (√(q N)) := by
   intro N hN
@@ -221,18 +223,18 @@ theorem feasible_eq : ∀ N : ℕ, 1 ≤ N →
   ext x
   rw [mem_feasible_iff_sq, mem_Icc, Real.sq_le (q_nonneg _)]
 
-/-- Theorem 3.6(a): the sequence `(q_N)` is strictly increasing. -/
+/-- The sequence `(q_N)` is strictly increasing. -/
 theorem q_strictMono : StrictMono q :=
   strictMono_nat_of_lt_succ q_lt_succ
 
-/-- Theorem 3.6(a): `q_N` converges to the unique positive solution `q_∞` of
+/-- `q_N` converges to the unique positive solution `q_∞` of
 `q = 1/4 + q^{1/4}`. -/
 theorem q_tendsto :
     (0 < qInf ∧ qInf = 1 / 4 + √(√qInf) ∧ ∀ r : ℝ, 0 < r → r = 1 / 4 + √(√r) → r = qInf) ∧
       Tendsto q atTop (𝓝 qInf) :=
   ⟨⟨qInf_pos, qInf_fixed, fun _ hr h => fixed_unique hr h⟩, tendsto_q⟩
 
-/-- Theorem 3.6(a): `⋃_{N≥1} X_N = (−√q_∞, √q_∞)` for `P[[0,1]]`. -/
+/-- `⋃_{N≥1} X_N = (−√q_∞, √q_∞)` for `P[[0,1]]`. -/
 theorem iUnion_feasible :
     ⋃ (N : ℕ) (_ : 1 ≤ N), (problem.withTerminal (Icc 0 1)).feasible N =
       Ioo (-√qInf) (√qInf) := by
@@ -249,9 +251,9 @@ theorem iUnion_feasible :
     rw [feasible_eq _ (by omega), mem_Icc, ← Real.sq_le (q_nonneg _)]
     exact hn.le.trans (q_lt_succ n).le
 
-/-! ### Theorem 3.6(b) -/
+/-! ### The terminal set `ℝ` -/
 
-/-- Theorem 3.6(b): `CL(ℝ)` holds, with `κ_f ≡ 0` (a terminal law on `ℝ` for `P[ℝ]`), and
+/-- `CL(ℝ)` holds, with `κ_f ≡ 0` (a terminal law on `ℝ` for `P[ℝ]`), and
 `W* = C* = ℝ`. -/
 theorem classical :
     problem.CL univ ∧ (problem.withTerminal univ).TerminalLaw (fun _ => 0) univ ∧
@@ -281,7 +283,7 @@ theorem zero_mem_admSet_univ (N : ℕ) (x : ℝ) :
   | zero => exact mem_univ x
   | succ N ih => exact ⟨⟨le_rfl, by norm_num⟩, ih _⟩
 
-/-- Theorem 3.6(b): for `P[ℝ]` and every `N ≥ 1`: `X_N = ℝ`, `V_N ≡ 0`, and for every `x` the
+/-- For `P[ℝ]` and every `N ≥ 1`: `X_N = ℝ`, `V_N ≡ 0`, and for every `x` the
 zero plan is the unique `u ∈ A_N(x)` with `J_N(x,u) = V_N(x)`. -/
 theorem zero_unique_optimal : ∀ N : ℕ, 1 ≤ N →
     (problem.withTerminal univ).feasible N = univ ∧
@@ -311,7 +313,7 @@ theorem zero_unique_optimal : ∀ N : ℕ, 1 ≤ N →
   have := (Finset.sum_eq_zero_iff_of_nonneg fun j _ => sq_nonneg (u j)).1 hu i (Finset.mem_univ i)
   exact pow_eq_zero_iff two_ne_zero |>.1 this
 
-/-! ### Theorem 3.6(c) -/
+/-! ### A closed-loop sequence -/
 
 /-- `p_N = (0, …, 0, 1/4, 1/4, (17/256)⁴)` with `N − 3` leading zeros. -/
 noncomputable def pPlan (N : ℕ) : Fin N → ℝ := fun i =>
@@ -390,8 +392,8 @@ theorem shiftedPlan_pPlan (m : ℕ) (y : ℝ) :
   · rw [Problem.shiftedPlan_castSucc, pPlan_eq, Fin.val_castSucc]
     exact seq_succ m j
 
-/-- Theorem 3.6(c): for `P[[0,1]]`, `κ_f ≡ 0` and `N = M + 1 ≥ 4`, sequences with `x_k = −1` and
-`u_k = p_N` for all `k` form a closed-loop sequence (D0.8); moreover
+/-- For `P[[0,1]]`, `κ_f ≡ 0` and `N = M + 1 ≥ 4`, sequences with `x_k = −1` and
+`u_k = p_N` for all `k` form a closed-loop sequence; moreover
 `J_N(x_{k+1},u_{k+1}) = J_N(x_{k+1},u_k⁺)` and `ℓ(x_k,u_k 0) = 0` for every `k`. -/
 theorem closedLoop (M : ℕ) (hM : 3 ≤ M) (x : ℕ → ℝ) (u : ℕ → Fin (M + 1) → ℝ)
     (hx : ∀ k, x k = -1) (hu : ∀ k, u k = pPlan (M + 1)) :

@@ -5,19 +5,21 @@ public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Data.Set.Finite.Lemmas
 
 /-!
-# D1.1–D1.3 and Lemma 1.1: rungs, profiles, onsets
+# Horizon conditions, profiles, onsets, Lemma 1
 
-* D1.1: `MPC.Problem.Rung` (Λ), `MPC.Omega` (Ω), `MPC.Problem.trueRungs` (𝒯), `MPC.IsUpSet`,
+A rung is a horizon condition `Λ(a,b)` (Definition 2), and the true rungs form `𝒯(P)`.
+
+* Definition 2: `MPC.Problem.Rung` (Λ), `MPC.Omega` (Ω), `MPC.Problem.trueRungs` (𝒯), `MPC.IsUpSet`,
   `MPC.principalUpSet` (↑p).
-* D1.2: `MPC.Problem.profile` (β(P)), `MPC.IsAdmissibleProfile`, `MPC.ofProfile` (U_β),
-  `MPC.profileOf` (β^U), `MPC.rhoOf` (the notation ρ = β − 1).
-* D1.3: `MPC.Problem.onsetS` (N_S), `MPC.Problem.onsetT` (N_T).
-* Lemma 1.1: `MPC.rung_succ_right`, `MPC.rung_shift`, `MPC.trueRungs_isUpSet`,
+* Profiles (Section 3): `MPC.Problem.profile` (β(P)), `MPC.IsAdmissibleProfile`,
+  `MPC.ofProfile` (U_β), `MPC.profileOf` (β^U), `MPC.rhoOf` (the notation ρ = β − 1).
+* Onsets (Section 3): `MPC.Problem.onsetS` (N_S), `MPC.Problem.onsetT` (N_T).
+* Lemma 1: `MPC.rung_succ_right`, `MPC.rung_shift`, `MPC.trueRungs_isUpSet`,
   `MPC.rung_iff_shiftProp`, `MPC.rung_zero_iff_wtc`, `MPC.rung_diag_iff`,
   `MPC.wtc_of_terminalLaw`, `MPC.terminalLaw_of_wtc_of_attained`,
   `MPC.terminalLaw_of_wtc_of_finite`.
 
-The converse in Lemma 1.1(5) assumes `Nonempty (X → U)`. Without it
+The converse in Lemma 1(c) assumes `Nonempty (X → U)`. Without it
 the converse is false when `X` is nonempty and `U` is empty: then there is no map `κ_f : X → U` at
 all, while the other hypotheses hold vacuously (`MPC.terminalLaw_of_wtc_of_attained_needs_maps`).
 -/
@@ -69,7 +71,7 @@ theorem biInf_le_coe_iff {ι : Type*} (s : Set ι) (g : ι → ℝ) (C : ℝ) :
     exact (iInf₂_le i his).trans (EReal.coe_le_coe_iff.2 hi)
 
 /-- The infimum (taken in `EReal`) of a set `A ⊆ ℝ` is *attained* if it belongs to `A`
-(Lemma 1.1(5), D3). -/
+(as in Lemma 1(c)). -/
 def InfAttained (A : Set ℝ) : Prop :=
   ∃ c ∈ A, (c : EReal) = ⨅ c' ∈ A, (c' : EReal)
 
@@ -90,45 +92,45 @@ theorem infAttained_of_finite {A : Set ℝ} (hA : A.Finite) (hne : A.Nonempty) :
   obtain ⟨c, hc, hmin⟩ := Set.exists_min_image A id hA hne
   exact (infAttained_iff A).2 ⟨c, hc, hmin⟩
 
-/-! ### D1.1: rungs, Ω, up-sets -/
+/-! ### Horizon conditions, Ω, up-sets (Definition 2) -/
 
-/-- D1.1: `Ω = { (a,N) ∈ ℕ × ℕ : a ≤ N }`, with the componentwise order (the product order of
+/-- `Ω = { (a,N) ∈ ℕ × ℕ : a ≤ N }`, with the componentwise order (the product order of
 `ℕ × ℕ`). -/
 def Omega : Set (ℕ × ℕ) :=
   {p | p.1 ≤ p.2}
 
-/-- D1.1 (up-set): `S ⊆ Ω` is an up-set if `p ∈ S`, `q ∈ Ω` and `p ≤ q` imply `q ∈ S`. -/
+/-- Up-set: `S ⊆ Ω` is an up-set if `p ∈ S`, `q ∈ Ω` and `p ≤ q` imply `q ∈ S`. -/
 def IsUpSet (S : Set (ℕ × ℕ)) : Prop :=
   S ⊆ Omega ∧ ∀ p ∈ S, ∀ q ∈ Omega, p ≤ q → q ∈ S
 
-/-- D1.1: the principal up-set `↑p = { q ∈ Ω : p ≤ q }`. -/
+/-- The principal up-set `↑p = { q ∈ Ω : p ≤ q }`. -/
 def principalUpSet (p : ℕ × ℕ) : Set (ℕ × ℕ) :=
   {q | q ∈ Omega ∧ p ≤ q}
 
 theorem principalUpSet_isUpSet (p : ℕ × ℕ) : IsUpSet (principalUpSet p) :=
   ⟨fun _ hq => hq.1, fun _ hq _ hr hqr => ⟨hr, le_trans hq.2 hqr⟩⟩
 
-/-! ### D1.2: profiles -/
+/-! ### Profiles -/
 
-/-- D1.2: `β : ℕ → ℕ∞` is admissible if `β_a ≠ ∞ ⇒ β_{a+1} ≤ β_a − 1` for every `a`
+/-- `β : ℕ → ℕ∞` is admissible if `β_a ≠ ∞ ⇒ β_{a+1} ≤ β_a − 1` for every `a`
 (truncated subtraction in `ℕ∞`, so `0 − 1 = 0`). -/
 def IsAdmissibleProfile (β : ℕ → ℕ∞) : Prop :=
   ∀ a, β a ≠ ⊤ → β (a + 1) ≤ β a - 1
 
-/-- D1.2: `U_β = { (a,N) ∈ Ω : β_a ≤ N − a }`. -/
+/-- `U_β = { (a,N) ∈ Ω : β_a ≤ N − a }`. -/
 def ofProfile (β : ℕ → ℕ∞) : Set (ℕ × ℕ) :=
   {p | p ∈ Omega ∧ β p.1 ≤ ((p.2 - p.1 : ℕ) : ℕ∞)}
 
-/-- D1.2: `β^S_a = min { N − a : (a,N) ∈ S } ∈ ℕ∞` (the minimum of the empty set is `∞`). -/
+/-- `β^S_a = min { N − a : (a,N) ∈ S } ∈ ℕ∞` (the minimum of the empty set is `∞`). -/
 noncomputable def profileOf (S : Set (ℕ × ℕ)) (a : ℕ) : ℕ∞ :=
   ⨅ (N : ℕ) (_ : (a, N) ∈ S), ((N - a : ℕ) : ℕ∞)
 
-/-- D1.2 (equivalent notation): `ρ_a = β_a − 1 ∈ {−1,0,1,…} ∪ {∞}`, as an element of
+/-- Equivalent notation: `ρ_a = β_a − 1 ∈ {−1,0,1,…} ∪ {∞}`, as an element of
 `WithTop ℤ` (`∞ − 1 = ∞`). -/
 def rhoOf (β : ℕ → ℕ∞) (a : ℕ) : WithTop ℤ :=
   ENat.map (fun n : ℕ => (n : ℤ) - 1) (β a)
 
-/-- D1.2: `ρ_a = −1` exactly when `β_a = 0`. -/
+/-- `ρ_a = −1` exactly when `β_a = 0`. -/
 theorem rhoOf_eq_neg_one_iff (β : ℕ → ℕ∞) (a : ℕ) :
     rhoOf β a = ((-1 : ℤ) : WithTop ℤ) ↔ β a = 0 := by
   unfold rhoOf
@@ -141,7 +143,7 @@ theorem rhoOf_eq_neg_one_iff (β : ℕ → ℕ∞) (a : ℕ) :
     simp only [ENat.map_natCast, WithTop.coe_inj, Nat.cast_eq_zero]
     omega
 
-/-- D1.2: `β = ρ + 1`, so the notation `ρ` carries the same information as the profile `β`. -/
+/-- `β = ρ + 1`, so the notation `ρ` carries the same information as the profile `β`. -/
 theorem rhoOf_add_one (β : ℕ → ℕ∞) (a : ℕ) :
     rhoOf β a + 1 = ENat.map (fun n : ℕ => (n : ℤ)) (β a) := by
   unfold rhoOf
@@ -152,7 +154,7 @@ theorem rhoOf_add_one (β : ℕ → ℕ∞) (a : ℕ) :
     simp only [ENat.map_natCast]
     rw [← WithTop.coe_one, ← WithTop.coe_add, sub_add_cancel]
 
-/-- D1.2: the passage `β ↦ ρ` loses no information. -/
+/-- The passage `β ↦ ρ` loses no information. -/
 theorem rhoOf_injective : Function.Injective rhoOf := by
   intro β β' h
   funext a
@@ -176,28 +178,28 @@ namespace Problem
 
 variable {X U : Type*} (P : Problem X U)
 
-/-- D1.1 (rung): `Λ(a,b) :⇔ ∀ s ∈ R_b, V_{a+1}(s) ≤ V_a(s)`. -/
+/-- Horizon condition (Definition 2): `Λ(a,b) :⇔ ∀ s ∈ R_b, V_{a+1}(s) ≤ V_a(s)`. -/
 def Rung (a b : ℕ) : Prop :=
   ∀ s ∈ P.reach b, P.value (a + 1) s ≤ P.value a s
 
-/-- D1.1 (true-rung set): `𝒯(P) = { (a,N) ∈ Ω : Λ(a, N − a) }`. -/
+/-- The set of true rungs (Definition 2): `𝒯(P) = { (a,N) ∈ Ω : Λ(a, N − a) }`. -/
 def trueRungs : Set (ℕ × ℕ) :=
   {p | p ∈ Omega ∧ P.Rung p.1 (p.2 - p.1)}
 
-/-- D1.2 (profile): `β_a(P) = min { b ∈ ℕ : Λ(a,b) } ∈ ℕ∞`. -/
+/-- Profile: `β_a(P) = min { b ∈ ℕ : Λ(a,b) } ∈ ℕ∞`. -/
 noncomputable def profile (a : ℕ) : ℕ∞ :=
   ⨅ (b : ℕ) (_ : P.Rung a b), (b : ℕ∞)
 
-/-- D1.3 (onset of the shift property): `N_S = min { N ≥ 1 : S_N } ∈ ℕ∞`
-(`N ≥ 1` is the instance `NeZero N`, as in D0.5). -/
+/-- Onset of the shift property: `N_S = min { N ≥ 1 : S_N } ∈ ℕ∞`
+(`N ≥ 1` is the instance `NeZero N`, as for `S_N`). -/
 noncomputable def onsetS : ℕ∞ :=
   ⨅ (N : ℕ) (_ : NeZero N) (_ : P.ShiftProp N), (N : ℕ∞)
 
-/-- D1.3 (onset of the weak terminal condition): `N_T = min { N ≥ 1 : WTC_N } ∈ ℕ∞`. -/
+/-- Onset of the weak terminal condition: `N_T = min { N ≥ 1 : WTC_N } ∈ ℕ∞`. -/
 noncomputable def onsetT : ℕ∞ :=
   ⨅ (N : ℕ) (_ : 1 ≤ N) (_ : P.WTC N), (N : ℕ∞)
 
-/-! ### API used by the proofs of Lemma 1.1, Theorems 2 and 3 -/
+/-! ### API for the horizon conditions -/
 
 theorem mem_trueRungs {p : ℕ × ℕ} : p ∈ P.trueRungs ↔ p.1 ≤ p.2 ∧ P.Rung p.1 (p.2 - p.1) :=
   Iff.rfl
@@ -262,17 +264,17 @@ theorem prefixCost_succ {k : ℕ} (x : X) (p : Fin (k + 1) → U) :
 
 end Problem
 
-/-! ### Lemma 1.1 -/
+/-! ### Lemma 1 -/
 
 section Lemma11
 
 variable {X U : Type*} (P : Problem X U)
 
-/-- Lemma 1.1(1): `Λ(a,b) ⇒ Λ(a,b+1)`. -/
+/-- Lemma 1(a): `Λ(a,b) ⇒ Λ(a,b+1)`. -/
 theorem rung_succ_right {a b : ℕ} (h : P.Rung a b) : P.Rung a (b + 1) :=
   fun s hs => h s (P.reach_succ_subset b hs)
 
-/-- Lemma 1.1(2): `Λ(a,b+1) ⇒ Λ(a+1,b)`. -/
+/-- Lemma 1(a): `Λ(a,b+1) ⇒ Λ(a+1,b)`. -/
 theorem rung_shift {a b : ℕ} (h : P.Rung a (b + 1)) : P.Rung (a + 1) b := by
   intro s hs
   rw [P.value_succ (a + 1) s, P.value_succ a s]
@@ -281,7 +283,7 @@ theorem rung_shift {a b : ℕ} (h : P.Rung a (b + 1)) : P.Rung (a + 1) b := by
 theorem rung_mono_right {a b b' : ℕ} (h : P.Rung a b) (hb : b ≤ b') : P.Rung a b' :=
   fun s hs => h s (P.reach_antitone hb hs)
 
-/-- Iterating Lemma 1.1(2): `Λ(a, b + k) ⇒ Λ(a + k, b)`. -/
+/-- Iterating Lemma 1(a): `Λ(a, b + k) ⇒ Λ(a + k, b)`. -/
 theorem rung_shift_iter {a b : ℕ} (k : ℕ) (h : P.Rung a (b + k)) : P.Rung (a + k) b := by
   induction k generalizing a with
   | zero => simpa using h
@@ -290,7 +292,7 @@ theorem rung_shift_iter {a b : ℕ} (k : ℕ) (h : P.Rung a (b + k)) : P.Rung (a
     have h'' := ih h'
     rwa [show a + 1 + k = a + (k + 1) by omega] at h''
 
-/-- Lemma 1.1(3): `𝒯(P)` is an up-set. -/
+/-- Lemma 1(a): `𝒯(P)` is an up-set. -/
 theorem trueRungs_isUpSet : IsUpSet P.trueRungs := by
   refine ⟨fun p hp => hp.1, ?_⟩
   rintro ⟨a, N⟩ hp ⟨a', N'⟩ hq hle
@@ -304,7 +306,7 @@ theorem trueRungs_isUpSet : IsUpSet P.trueRungs := by
   have h2 := rung_shift_iter P (a' - a) h1
   rwa [show a + (a' - a) = a' by omega] at h2
 
-/-- `Λ(M,1) ⇔ S_{M+1}` (the core of Lemma 1.1(4), first part). -/
+/-- `Λ(M,1) ⇔ S_{M+1}` (the core of Lemma 1(b), first part). -/
 theorem rung_one_iff_shiftProp (M : ℕ) : P.Rung M 1 ↔ P.ShiftProp (M + 1) := by
   constructor
   · intro hΛ x u hu δ hδ
@@ -332,7 +334,7 @@ theorem rung_one_iff_shiftProp (M : ℕ) : P.Rung M 1 ↔ P.ShiftProp (M + 1) :=
     calc P.value (M + 1) (P.f x a) ≤ P.cost (M + 1) (P.f x a) v := P.value_le_cost hv
       _ ≤ ((P.cost M (P.f x a) w + δ : ℝ) : EReal) := EReal.coe_le_coe_iff.2 (by linarith)
 
-/-- Lemma 1.1(4), first part: for `N ≥ 1`, `(N−1,N) ∈ 𝒯 ⇔ S_N`. -/
+/-- Lemma 1(b), first part: for `N ≥ 1`, `(N−1,N) ∈ 𝒯 ⇔ S_N`. -/
 theorem rung_iff_shiftProp (N : ℕ) [NeZero N] : (N - 1, N) ∈ P.trueRungs ↔ P.ShiftProp N := by
   obtain ⟨M, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (NeZero.ne N)
   rw [P.mem_trueRungs]
@@ -341,7 +343,7 @@ theorem rung_iff_shiftProp (N : ℕ) [NeZero N] : (N - 1, N) ∈ P.trueRungs ↔
   exact ⟨fun h => (rung_one_iff_shiftProp P M).1 h.2,
     fun h => ⟨by omega, (rung_one_iff_shiftProp P M).2 h⟩⟩
 
-/-- `Λ(0,N) ⇔ WTC_N` (the core of Lemma 1.1(4), second part). -/
+/-- `Λ(0,N) ⇔ WTC_N` (the core of Lemma 1(b), second part). -/
 theorem rung_zero_iff_wtc' (N : ℕ) : P.Rung 0 N ↔ P.WTC N := by
   constructor
   · intro hΛ y hy δ hδ
@@ -367,7 +369,7 @@ theorem rung_zero_iff_wtc' (N : ℕ) : P.Rung 0 N ↔ P.WTC N := by
     · rw [P.value_zero_of_notMem hXf]
       exact le_top
 
-/-- Lemma 1.1(4), second part: for `N ∈ ℕ`, `(0,N) ∈ 𝒯 ⇔ WTC_N`. -/
+/-- Lemma 1(b), second part: for `N ∈ ℕ`, `(0,N) ∈ 𝒯 ⇔ WTC_N`. -/
 theorem rung_zero_iff_wtc (N : ℕ) : (0, N) ∈ P.trueRungs ↔ P.WTC N := by
   rw [P.mem_trueRungs]
   show 0 ≤ N ∧ P.Rung 0 (N - 0) ↔ P.WTC N
@@ -375,7 +377,7 @@ theorem rung_zero_iff_wtc (N : ℕ) : (0, N) ∈ P.trueRungs ↔ P.WTC N := by
   exact ⟨fun h => (rung_zero_iff_wtc' P N).1 h.2,
     fun h => ⟨Nat.zero_le N, (rung_zero_iff_wtc' P N).2 h⟩⟩
 
-/-- Lemma 1.1(4), third part: for `N ∈ ℕ`, `(N,N) ∈ 𝒯 ⇔ ∀ x, V_{N+1}(x) ≤ V_N(x)`. -/
+/-- Lemma 1(b), third part: for `N ∈ ℕ`, `(N,N) ∈ 𝒯 ⇔ ∀ x, V_{N+1}(x) ≤ V_N(x)`. -/
 theorem rung_diag_iff (N : ℕ) :
     (N, N) ∈ P.trueRungs ↔ ∀ x, P.value (N + 1) x ≤ P.value N x := by
   rw [P.mem_trueRungs]
@@ -383,7 +385,7 @@ theorem rung_diag_iff (N : ℕ) :
   rw [Nat.sub_self]
   exact ⟨fun h x => h.2 x (Set.mem_univ x), fun h => ⟨le_rfl, fun x _ => h x⟩⟩
 
-/-- Lemma 1.1(5), first part: if some `κ_f` satisfies (4)–(6) on `X_f ∩ R_N`, then `WTC_N`. -/
+/-- Lemma 1(c), first part: if some `κ_f` satisfies (3)–(5) on `X_f ∩ R_N`, then `WTC_N`. -/
 theorem wtc_of_terminalLaw (N : ℕ)
     (h : ∃ κf : X → U, P.TerminalLaw κf (P.Xf ∩ P.reach N)) : P.WTC N := by
   obtain ⟨κf, hκ⟩ := h
@@ -391,9 +393,9 @@ theorem wtc_of_terminalLaw (N : ℕ)
   obtain ⟨h4, h5, h6⟩ := hκ y hy
   exact ⟨κf y, h4, h5, by linarith⟩
 
-/-- Lemma 1.1(5), converse: if `WTC_N` holds, some map `X → U` exists, and, for every
+/-- Lemma 1(c), converse: if `WTC_N` holds, some map `X → U` exists, and, for every
 `y ∈ X_f ∩ R_N`, the infimum of `{ ℓ(y,v) + V_f(f(y,v)) : (y,v) ∈ Z, f(y,v) ∈ X_f }` is attained,
-then some `κ_f` satisfies (4)–(6) on `X_f ∩ R_N`.
+then some `κ_f` satisfies (3)–(5) on `X_f ∩ R_N`.
 
 Without the hypothesis `Nonempty (X → U)` the statement
 is false (`MPC.terminalLaw_of_wtc_of_attained_needs_maps`). -/
@@ -422,7 +424,7 @@ theorem terminalLaw_of_wtc_of_attained (N : ℕ) (hXU : Nonempty (X → U)) (hW 
   rw [Problem.TerminalLawAt, hκ]
   exact Classical.choose_spec (key y hy)
 
-/-- If `U` is finite and `WTC_N` holds, the infima in the converse of Lemma 1.1(5) are attained
+/-- If `U` is finite and `WTC_N` holds, the infima in the converse of Lemma 1(c) are attained
 (used for `terminalLaw_of_wtc_of_finite`). -/
 theorem attained_of_wtc_of_finite [Finite U] (N : ℕ) (hW : P.WTC N) :
     ∀ y ∈ P.Xf ∩ P.reach N,
@@ -435,8 +437,8 @@ theorem attained_of_wtc_of_finite [Finite U] (N : ℕ) (hW : P.WTC N) :
   · obtain ⟨v, hvZ, hvXf, -⟩ := hW y hy 1 one_pos
     exact ⟨_, v, hvZ, hvXf, rfl⟩
 
-/-- Lemma 1.1(5), finite case: if `U` is finite and nonempty, then `WTC_N` implies that some `κ_f`
-satisfies (4)–(6) on `X_f ∩ R_N`. -/
+/-- Lemma 1(c), finite case: if `U` is finite and nonempty, then `WTC_N` implies that some `κ_f`
+satisfies (3)–(5) on `X_f ∩ R_N`. -/
 theorem terminalLaw_of_wtc_of_finite [Finite U] [Nonempty U] (N : ℕ) (hW : P.WTC N) :
     ∃ κf : X → U, P.TerminalLaw κf (P.Xf ∩ P.reach N) :=
   terminalLaw_of_wtc_of_attained P N ⟨fun _ => Classical.arbitrary U⟩ hW

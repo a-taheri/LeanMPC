@@ -3,13 +3,13 @@ module
 public import LeanMPCTheorems.Robust.Finite
 
 /-!
-# Nominal systems: Theorems 5.4c, 5.5(a) and 5.5(b)
+# Nominal systems
 
-* Theorem 5.4c: `Nominal.Y_succ`, `Nominal.preR_sUnion`, `Nominal.rsf_iff`.
-* Theorem 5.5(a): `Nominal.onset_le_two_pow`.
-* Theorem 5.5(b): the Wielandt system `Wielandt.system n` and `Wielandt.onset`.
+* `Nominal.Y_succ`, `Nominal.preR_sUnion`, `Nominal.rsf_iff`.
+* Bound on the onset: `Nominal.onset_le_two_pow`.
+* The Wielandt system `Wielandt.system n` and `Wielandt.onset`.
 
-`R` is the set of states that occur in some successor set, and `Y_N = X_N ∩ R` (D5.1).
+`R` is the set of states that occur in some successor set, and `Y_N = X_N ∩ R`.
 
 For the Wielandt system `W_n` (`n = k + 2`), `x ∈ X_N` iff `x = 0 ∧ N = 0` or
 `N + x = n + a·n + b·(n−1)` for some `a, b ∈ ℕ` (`Wielandt.mem_feas`). The numerical semigroup
@@ -27,7 +27,7 @@ namespace Nominal
 
 variable {X : Type*} [Fintype X] [DecidableEq X] (P : FinRobust X)
 
-/-- Theorem 5.4c: for nominal systems, `Y_{N+1} = Pre_R(Y_N)`. -/
+/-- For nominal systems, `Y_{N+1} = Pre_R(Y_N)`. -/
 theorem Y_succ (h : P.IsNominal) (N : ℕ) : P.Y (N + 1) = P.preR (P.Y N) := by
   ext x
   simp only [FinRobust.Y, FinRobust.preR, mem_inter, mem_filter, FinRobust.feas_succ,
@@ -40,7 +40,7 @@ theorem Y_succ (h : P.IsNominal) (N : ℕ) : P.Y (N + 1) = P.preR (P.Y N) := by
   · rintro ⟨hR, y, hy, hyY, -⟩
     exact ⟨⟨{y}, hy, singleton_subset_iff.2 hyY⟩, hR⟩
 
-/-- Theorem 5.4c: `Pre_R` preserves arbitrary unions: if `Y = ⋃ 𝒴`, then
+/-- `Pre_R` preserves arbitrary unions: if `Y = ⋃ 𝒴`, then
 `Pre_R(Y) = ⋃_{Z ∈ 𝒴} Pre_R(Z)`. -/
 theorem preR_sUnion (𝒴 : Set (Finset X)) (Y : Finset X)
     (hY : (Y : Set X) = ⋃ Z ∈ 𝒴, (Z : Set X)) :
@@ -57,7 +57,7 @@ theorem preR_sUnion (𝒴 : Set (Finset X)) (Y : Finset X)
   · rintro ⟨Z, hZ, hR, y, hy, hyZ⟩
     exact ⟨hR, y, hy, (hY' y).2 ⟨Z, hZ, hyZ⟩⟩
 
-/-- Theorem 5.4c: for nominal systems and `N ≥ 1`, `RSF_N ⇔ Y_{N−1} ⊆ Y_N`. -/
+/-- For nominal systems and `N ≥ 1`, `RSF_N ⇔ Y_{N−1} ⊆ Y_N`. -/
 theorem rsf_iff (h : P.IsNominal) (N : ℕ) [NeZero N] : P.RSF N ↔ P.Y (N - 1) ⊆ P.Y N := by
   constructor
   · intro hR y hy
@@ -73,7 +73,7 @@ theorem rsf_iff (h : P.IsNominal) (N : ℕ) [NeZero N] : P.RSF N ↔ P.Y (N - 1)
     have := hsub (mem_inter.2 ⟨singleton_subset_iff.1 hSY, hyR⟩)
     exact singleton_subset_iff.2 (mem_inter.1 this).1
 
-/-- Theorem 5.5(a): for nominal systems, if `RSF_N` holds for some `N ≥ 1`, then
+/-- For nominal systems, if `RSF_N` holds for some `N ≥ 1`, then
 `N^r_S ≤ 2^m` with `m = |R|`. -/
 theorem onset_le_two_pow (h : P.IsNominal) (hex : ∃ (N : ℕ) (_ : NeZero N), P.RSF N) :
     P.onset ≤ 2 ^ P.R.card := by
@@ -95,11 +95,11 @@ theorem onset_le_two_pow (h : P.IsNominal) (hex : ∃ (N : ℕ) (_ : NeZero N), 
 
 end Nominal
 
-/-! ### The Wielandt system (Theorem 5.5(b)) -/
+/-! ### The Wielandt system -/
 
 namespace Wielandt
 
-/-- Theorem 5.5(b): the Wielandt system `W_n` (`n ≥ 2`): `X = Fin n`, `succ(i) = { {i+1} }` for
+/-- The Wielandt system `W_n` (`n ≥ 2`): `X = Fin n`, `succ(i) = { {i+1} }` for
 `i ≤ n − 2`, `succ(n−1) = { {0}, {1} }`, and `X_f = {0}`. -/
 def system (n : ℕ) (hn : 2 ≤ n) : FinRobust (Fin n) where
   succ i := if h : i.val + 1 < n then {{⟨i.val + 1, h⟩}} else {{⟨0, by omega⟩}, {⟨1, by omega⟩}}
@@ -233,7 +233,7 @@ theorem not_rsf (k : ℕ) (h : 2 ≤ k + 2) (N : ℕ) [NeZero N] (y : Fin (k + 2
   obtain ⟨x, hx⟩ := exists_pred k h y
   exact h2 (singleton_subset_iff.1 (hR x {y} hx (singleton_subset_iff.2 h1)))
 
-/-- Theorem 5.5(b): `N^r_S(W_n) = (n−1)² + 1` for `n ≥ 2`. -/
+/-- `N^r_S(W_n) = (n−1)² + 1` for `n ≥ 2`. -/
 theorem onset (n : ℕ) (hn : 2 ≤ n) : (system n hn).onset = ((n - 1) ^ 2 + 1 : ℕ) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
   rw [show k + 2 - 1 = k + 1 by omega]

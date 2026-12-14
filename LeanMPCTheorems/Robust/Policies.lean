@@ -4,19 +4,19 @@ public import LeanMPCTheorems.Ladder.Rungs
 public import Mathlib.Data.EReal.Operations
 
 /-!
-# D4 and Lemma 4.0: robust problems, feedback policies, worst-case cost
+# Robust problems, feedback policies, worst-case cost
 
-* D4: `MPC.RobustProblem`, the feedback policies `MPC.RobustProblem.Policy`, the worst-case cost
+* `MPC.RobustProblem`, the feedback policies `MPC.RobustProblem.Policy`, the worst-case cost
   `MPC.RobustProblem.Policy.J`, the first input `MPC.RobustProblem.Policy.firstInput`, the value
   `MPC.RobustProblem.value` (V^r_N), the feasible set `MPC.RobustProblem.feasible` (X^r_N),
   `MPC.RobustProblem.Succ`, `MPC.RobustProblem.Rr` (R^r), and the conditions
   `MPC.RobustProblem.RS` (RS_N), `MPC.RobustProblem.SigmaCond` (Σ_N),
   `MPC.RobustProblem.Pointwise` (P_N), `MPC.RobustProblem.RSF` (RSF_N), and
   `MPC.RobustProblem.IsDisturbanceRule`.
-* D4, "every policy has J > −∞": `MPC.RobustProblem.Policy.bot_lt_J`.
-* Lemma 4.0 (robust Bellman): `MPC.Robust.value_succ`.
+* Every policy has `J > −∞`: `MPC.RobustProblem.Policy.bot_lt_J`.
+* Robust Bellman equation: `MPC.Robust.value_succ`.
 
-`N ≥ 1` is the instance `[NeZero N]` (as for `S_N`, D0.5). Every policy of horizon `N ≥ 1` is a
+`N ≥ 1` is the instance `[NeZero N]` (as for `S_N`). Every policy of horizon `N ≥ 1` is a
 node; "every `π = node u σ`" is written as "every `π`" with `u = π.firstInput`
 (`Policy.exists_eq_node`, `MPC.Robust.rs_succ_iff`).
 -/
@@ -27,7 +27,7 @@ universe u v w
 
 namespace MPC
 
-/-- D4 (robust problem): dynamics `f : X → U → W → X` with disturbance sets `W(x,u)`, nonempty
+/-- Robust problem: dynamics `f : X → U → W → X` with disturbance sets `W(x,u)`, nonempty
 for `(x,u) ∈ Z`, stage cost `ℓ`, terminal cost `V_f` and terminal set `X_f`. -/
 structure RobustProblem (X : Type u) (U : Type v) (W : Type w) where
   /-- dynamics -/
@@ -49,7 +49,7 @@ namespace RobustProblem
 
 variable {X : Type u} {U : Type v} {W : Type w}
 
-/-- D4 (feedback policies): a policy of horizon `0` at `x` is a leaf (`x ∈ X_f`); a policy of
+/-- Feedback policies: a policy of horizon `0` at `x` is a leaf (`x ∈ X_f`); a policy of
 horizon `N + 1` at `x` is an input `u` with `(x,u) ∈ Z` and, for every disturbance
 `w ∈ W(x,u)`, a policy of horizon `N` at `f(x,u,w)`. -/
 inductive Policy (P : RobustProblem X U W) : ℕ → X → Type (max u v w)
@@ -61,13 +61,13 @@ namespace Policy
 
 variable {P : RobustProblem X U W}
 
-/-- D4 (worst-case cost) `J : Policy N x → EReal`: `J(leaf) = V_f(x)` and
+/-- Worst-case cost `J : Policy N x → EReal`: `J(leaf) = V_f(x)` and
 `J(node u σ) = ℓ(x,u) + ⨆_{w ∈ W(x,u)} J(σ w)`. -/
 noncomputable def J : {N : ℕ} → {x : X} → P.Policy N x → EReal
   | _, x, leaf _ => (P.Vf x : EReal)
   | _, x, node u _ σ => (P.ℓ x u : EReal) + ⨆ (w : W) (hw : w ∈ P.Wd x u), J (σ w hw)
 
-/-- D4: the first input of a policy `π = node u σ` of horizon `N ≥ 1` is `u`. -/
+/-- The first input of a policy `π = node u σ` of horizon `N ≥ 1` is `u`. -/
 def firstInput : {N : ℕ} → {x : X} → P.Policy N x → [NeZero N] → U
   | _, _, node u _ _, _ => u
   | _, _, leaf _, h => absurd rfl h.out
@@ -102,7 +102,7 @@ theorem exists_eq_node {N : ℕ} {x : X} (π : P.Policy (N + 1) x) :
   cases π with
   | node u hu σ => exact ⟨hu, σ, rfl⟩
 
-/-- D4: every policy has `J > −∞`. -/
+/-- Every policy has `J > −∞`. -/
 theorem bot_lt_J {N : ℕ} {x : X} (π : P.Policy N x) : ⊥ < π.J := by
   induction π with
   | leaf hx => exact EReal.bot_lt_coe _
@@ -140,23 +140,23 @@ end Policy
 
 variable (P : RobustProblem X U W)
 
-/-- D4: `V^r_N(x) = ⨅_{π : Policy N x} J(π)`. -/
+/-- `V^r_N(x) = ⨅_{π : Policy N x} J(π)`. -/
 noncomputable def value (N : ℕ) (x : X) : EReal :=
   ⨅ π : P.Policy N x, π.J
 
-/-- D4: `X^r_N = { x : Policy N x is nonempty }`. -/
+/-- `X^r_N = { x : Policy N x is nonempty }`. -/
 def feasible (N : ℕ) : Set X :=
   {x | Nonempty (P.Policy N x)}
 
-/-- D4: `Succ(x,u) = { f(x,u,w) : w ∈ W(x,u) }`. -/
+/-- `Succ(x,u) = { f(x,u,w) : w ∈ W(x,u) }`. -/
 def Succ (x : X) (u : U) : Set X :=
   P.f x u '' P.Wd x u
 
-/-- D4: `R^r = ⋃_{(x,u) ∈ Z} Succ(x,u)`. -/
+/-- `R^r = ⋃_{(x,u) ∈ Z} Succ(x,u)`. -/
 def Rr : Set X :=
   ⋃ p ∈ P.Z, P.Succ p.1 p.2
 
-/-- D4 (`RS_N`, `N ≥ 1`): for every `x`, every `π = node u σ ∈ Policy N x` with `J(π) < ⊤`,
+/-- `RS_N`, `N ≥ 1`: for every `x`, every `π = node u σ ∈ Policy N x` with `J(π) < ⊤`,
 every `w ∈ W(x,u)` and every `δ > 0`, there is `π′ ∈ Policy N (f(x,u,w))` with
 `J(π′) ≤ J(π) − ℓ(x,u) + δ`. Here `u` is the first input of `π`. -/
 def RS (N : ℕ) [NeZero N] : Prop :=
@@ -164,22 +164,22 @@ def RS (N : ℕ) [NeZero N] : Prop :=
     ∃ π' : P.Policy N (P.f x π.firstInput w),
       π'.J ≤ π.J - (P.ℓ x π.firstInput : EReal) + (δ : EReal)
 
-/-- D4 (`Σ_N`, `N ≥ 1`):
+/-- `Σ_N`, `N ≥ 1`:
 `∀ (x,u) ∈ Z, ⨆_{w ∈ W(x,u)} V^r_N(f(x,u,w)) ≤ ⨆_{w ∈ W(x,u)} V^r_{N−1}(f(x,u,w))`. -/
 def SigmaCond (N : ℕ) [NeZero N] : Prop :=
   ∀ x u, (x, u) ∈ P.Z →
     ⨆ (w : W) (_ : w ∈ P.Wd x u), P.value N (P.f x u w) ≤
       ⨆ (w : W) (_ : w ∈ P.Wd x u), P.value (N - 1) (P.f x u w)
 
-/-- D4 (`P_N`, `N ≥ 1`): `∀ y ∈ R^r, V^r_N(y) ≤ V^r_{N−1}(y)`. -/
+/-- `P_N`, `N ≥ 1`: `∀ y ∈ R^r, V^r_N(y) ≤ V^r_{N−1}(y)`. -/
 def Pointwise (N : ℕ) [NeZero N] : Prop :=
   ∀ y ∈ P.Rr, P.value N y ≤ P.value (N - 1) y
 
-/-- D4 (`RSF_N`, `N ≥ 1`): `∀ (x,u) ∈ Z, Succ(x,u) ⊆ X^r_{N−1} ⇒ Succ(x,u) ⊆ X^r_N`. -/
+/-- `RSF_N`, `N ≥ 1`: `∀ (x,u) ∈ Z, Succ(x,u) ⊆ X^r_{N−1} ⇒ Succ(x,u) ⊆ X^r_N`. -/
 def RSF (N : ℕ) [NeZero N] : Prop :=
   ∀ x u, (x, u) ∈ P.Z → P.Succ x u ⊆ P.feasible (N - 1) → P.Succ x u ⊆ P.feasible N
 
-/-- D4: a disturbance rule is `ω : ℕ → X → U → W` with `ω_k(x,u) ∈ W(x,u)` whenever
+/-- A disturbance rule is `ω : ℕ → X → U → W` with `ω_k(x,u) ∈ W(x,u)` whenever
 `(x,u) ∈ Z`. -/
 def IsDisturbanceRule (ω : ℕ → X → U → W) : Prop :=
   ∀ k x u, (x, u) ∈ P.Z → ω k x u ∈ P.Wd x u
@@ -265,7 +265,7 @@ namespace Robust
 
 variable {X : Type u} {U : Type v} {W : Type w}
 
-/-- Lemma 4.0 (robust Bellman):
+/-- Robust Bellman equation:
 `V^r_{N+1}(x) = ⨅_{u : (x,u) ∈ Z} (ℓ(x,u) + ⨆_{w ∈ W(x,u)} V^r_N(f(x,u,w)))`. -/
 theorem value_succ (P : RobustProblem X U W) (N : ℕ) (x : X) :
     P.value (N + 1) x = ⨅ (u : U) (_ : (x, u) ∈ P.Z),

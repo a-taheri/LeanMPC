@@ -7,14 +7,14 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /-!
-# The rotation example ROT(ε, a, cost) (D6.4); Theorem 6.4
+# The rotation example ROT(ε, a, cost)
 
-* D6.4: signals `Rot.Signal ε` (measurable `u : ℝ → ℝ` with `|u| ≤ ε`, vanishing outside
+* Signals `Rot.Signal ε` (measurable `u : ℝ → ℝ` with `|u| ≤ ε`, vanishing outside
   `[0, t)`), concatenation `Rot.app`, the flow `φ(z,u) = exp(2πi(t + ∫u))·z` (`Rot.flow`, by its
   explicit formula), the sector `X_f`
   (`Rot.sector`), the two costs (`Rot.Cost`), the system `Rot.system ε a hε cost`, and the
   constants `T_c` (`Rot.Tc`) and `D_ε` (`Rot.D`).
-* Theorem 6.4: `Rot.sh_nat` (a), `Rot.not_sh` (b), `Rot.sh_iff` (c).
+* Shift property: `Rot.sh_nat`, `Rot.not_sh`, `Rot.sh_iff`.
 
 `e θ = exp(2πiθ)` is the complex exponential.
 -/
@@ -29,7 +29,7 @@ namespace Rot
 
 /-! ### Signals -/
 
-/-- D6.4: a signal of duration `t = dur`: a measurable `u : ℝ → ℝ` with `|u(τ)| ≤ ε` for all `τ`
+/-- A signal of duration `t = dur`: a measurable `u : ℝ → ℝ` with `|u(τ)| ≤ ε` for all `τ`
 and `u(τ) = 0` for `τ ∉ [0,t)`. -/
 structure Signal (ε : ℝ) where
   /-- the duration `t` -/
@@ -49,7 +49,7 @@ theorem Signal.ext' {s t : Signal ε} (h1 : s.dur = t.dur) (h2 : s.u = t.u) : s 
   cases h2
   rfl
 
-/-- D6.4: concatenation, `(u ⊕ v)(τ) = u(τ)` for `τ < dur u` and `v(τ − dur u)` otherwise. -/
+/-- Concatenation, `(u ⊕ v)(τ) = u(τ)` for `τ < dur u` and `v(τ − dur u)` otherwise. -/
 noncomputable def app (s t : Signal ε) : Signal ε where
   dur := s.dur + t.dur
   u τ := if τ < s.dur then s.u τ else t.u (τ - s.dur)
@@ -235,7 +235,7 @@ theorem polar (y : ℂ) : ∃ r : ℝ, 0 ≤ r ∧ ∃ θ : ℝ, y = r * e θ :=
       (y.arg : ℂ) * Complex.I by push_cast; field_simp]
   exact (Complex.norm_mul_exp_arg_mul_I y).symm
 
-/-- D6.4: the closed sector `X_f = { r · exp(2πiθ) : r ≥ 0, 0 ≤ θ ≤ a }`. -/
+/-- The closed sector `X_f = { r · exp(2πiθ) : r ≥ 0, 0 ≤ θ ≤ a }`. -/
 def sector (a : ℝ) : Set ℂ :=
   {z | ∃ r : ℝ, 0 ≤ r ∧ ∃ θ ∈ Icc (0 : ℝ) a, z = r * e θ}
 
@@ -254,23 +254,23 @@ theorem mem_sector_unit {a ψ : ℝ} (h : e ψ ∈ sector a) : ∃ k : ℤ, ψ -
 
 /-! ### The system ROT(ε, a, cost) -/
 
-/-- D6.4: the two costs, (i) `c ≡ 0` and (ii) `c(z,u) = ∫ u²`. -/
+/-- The two costs, (i) `c ≡ 0` and (ii) `c(z,u) = ∫ u²`. -/
 inductive Cost
   /-- cost (i): `c ≡ 0` -/
   | zero
   /-- cost (ii): `c(z,u) = ∫ u²` -/
   | sq
 
-/-- D6.4: the running cost. -/
+/-- The running cost. -/
 noncomputable def cost : Cost → Signal ε → ℝ
   | .zero, _ => 0
   | .sq, s => ∫ τ, s.u τ ^ 2
 
-/-- D6.4: the flow `φ(z,u) = exp(2πi(t + ∫u)) · z` with `t = dur u`. -/
+/-- The flow `φ(z,u) = exp(2πi(t + ∫u)) · z` with `t = dur u`. -/
 noncomputable def flow (z : ℂ) (s : Signal ε) : ℂ :=
   e ((s.dur : ℝ) + ∫ τ, s.u τ) * z
 
-/-- D6.4: the system ROT(ε, a, cost): `X = ℂ`, `adm ≡ True`, `X_f` the sector, `V_f ≡ 0`. -/
+/-- The system ROT(ε, a, cost): `X = ℂ`, `adm ≡ True`, `X_f` the sector, `V_f ≡ 0`. -/
 noncomputable def system (ε a : ℝ) (hε : 0 < ε) (c : Cost) : CTSystem ℂ (Signal ε) where
   dur := Signal.dur
   nil := nil hε.le
@@ -325,11 +325,11 @@ noncomputable def system (ε a : ℝ) (hε : 0 < ε) (c : Cost) : CTSystem ℂ (
   Vf _ := 0
   Xf := sector a
 
-/-- D6.4: `T_c = (1 − a)/(2ε)`. -/
+/-- `T_c = (1 − a)/(2ε)`. -/
 noncomputable def Tc (ε a : ℝ) : ℝ :=
   (1 - a) / (2 * ε)
 
-/-- D6.4: `D_ε = ⋃_{m ≥ 1} [m/(1+ε), m/(1−ε)]`. -/
+/-- `D_ε = ⋃_{m ≥ 1} [m/(1+ε), m/(1−ε)]`. -/
 noncomputable def D (ε : ℝ) : Set ℝ :=
   ⋃ (m : ℕ) (_ : 1 ≤ m), Icc ((m : ℝ) / (1 + ε)) ((m : ℝ) / (1 - ε))
 
@@ -386,9 +386,9 @@ theorem mem_D_iff {δ : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
   rw [div_le_iff₀ (by linarith), le_div_iff₀ (by linarith)]
   exact and_comm
 
-/-! ### Theorem 6.4 -/
+/-! ### Shift property -/
 
-/-- Theorem 6.4(a): for ROT(ε, a, ·) with either cost, `SH(T,m)` for every integer `m ≥ 1` and
+/-- For ROT(ε, a, ·) with either cost, `SH(T,m)` for every integer `m ≥ 1` and
 every `T ≥ m`. -/
 theorem sh_nat (ε a : ℝ) (hε : 0 < ε) (_hε1 : ε < 1) (_ha : 0 < a) (_ha1 : a < 1) (c : Cost)
     (m : ℕ) (hm : 1 ≤ m) (T : ℝ≥0) (hT : (m : ℝ≥0) ≤ T) : (system ε a hε c).SH T m := by
@@ -406,7 +406,7 @@ theorem sh_nat (ε a : ℝ) (hε : 0 < ε) (_hε1 : ε < 1) (_ha : 0 < a) (_ha1 
   show cost c s + _ = _
   rw [hcost, zero_add]
 
-/-- Theorem 6.4(b): for ROT(ε, a, ·) with either cost, `¬SH(T,δ)` whenever `0 < δ ≤ T < T_c`
+/-- For ROT(ε, a, ·) with either cost, `¬SH(T,δ)` whenever `0 < δ ≤ T < T_c`
 and `δ ∉ D_ε`; in particular `¬SH(T,1/2)` for every `T ∈ [1/2, T_c)`. -/
 theorem not_sh (ε a : ℝ) (hε : 0 < ε) (hε1 : ε < 1) (ha : 0 < a) (_ha1 : a < 1) (c : Cost) :
     (∀ T δ : ℝ≥0, 0 < δ → δ ≤ T → (T : ℝ) < Tc ε a → (δ : ℝ) ∉ D ε →
@@ -493,7 +493,7 @@ theorem not_sh (ε a : ℝ) (hε : 0 < ε) (hε1 : ε < 1) (ha : 0 < a) (_ha1 : 
   push_cast at hm2
   linarith
 
-/-- Theorem 6.4(c): with cost (i) and `0 < δ ≤ T`, `SH(T,δ) ⇔ (δ ∈ D_ε ∨ T ≥ T_c)`. -/
+/-- With cost (i) and `0 < δ ≤ T`, `SH(T,δ) ⇔ (δ ∈ D_ε ∨ T ≥ T_c)`. -/
 theorem sh_iff (ε a : ℝ) (hε : 0 < ε) (hε1 : ε < 1) (ha : 0 < a) (ha1 : a < 1) (T δ : ℝ≥0)
     (hδ : 0 < δ) (hδT : δ ≤ T) :
     (system ε a hε .zero).SH T δ ↔ ((δ : ℝ) ∈ D ε ∨ Tc ε a ≤ T) := by

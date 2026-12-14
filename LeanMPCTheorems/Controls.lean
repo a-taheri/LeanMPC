@@ -12,13 +12,12 @@ public import LeanMPCTheorems.Robust.MinMax
 /-!
 # Worked examples
 
-Each example C1.1–C6.1 is a concrete system with known values; the examples are listed in
-`MPC_Six_Theorems_Statements.md` (section 8).
+Each theorem `MPC.Controls.Cx_y` proves the values of a concrete system. `C1_1` is `E1` of
+Theorem 1(e), `C1_2` is the four-state digraph problem of Section 5, `C2_1` is `E1` with
+committed inputs (Section 4), `C3_1` is the system of the margin example, and `C3_2` is the
+system of Example 1.
 
-The theorem `MPC.Controls.Cx_y` proves the facts of row Cx.y of that table; for example,
-`MPC.Controls.C1_1` proves those of C1.1.
-
-The digraphs of C1.2–C1.4 have vertex types `Fin 4` / `Fin 2` and edge relations given by
+The digraphs of `C1_2`–`C1_4` have vertex types `Fin 4` / `Fin 2` and edge relations given by
 `Finset`s; their feasible and reach sets are computed with `Digraph.iterF`/`Digraph.iterR` and
 checked by `decide`.
 -/
@@ -27,7 +26,7 @@ checked by `decide`.
 
 namespace MPC.Controls
 
-/-- Example C3.1 (the system of Theorem 3.5): `WTC({0})` holds and `CL({0})` fails. -/
+/-- The system of the margin example (Section 5): `WTC({0})` holds and `CL({0})` fails. -/
 theorem C3_1 : GapExample.problem.WTCSet {0} ∧ ¬ GapExample.problem.CL {0} := by
   constructor
   · intro y _
@@ -41,7 +40,7 @@ theorem C3_1 : GapExample.problem.WTCSet {0} ∧ ¬ GapExample.problem.CL {0} :=
     have hle' : v + 0 ≤ 0 := hle
     linarith
 
-/-! ### Examples C4.1 and C4.2 (Theorem 4)
+/-! ### Robust MPC: `C4_1` and `C4_2`
 
 Both systems have one input at every state (`U = Unit`) and two disturbances (`W = Bool`, with
 `W(x,u) = Bool`); the disturbance only matters at `x`, where it selects the successor. -/
@@ -50,7 +49,7 @@ theorem iSup_univ_bool (G : Bool → EReal) :
     ⨆ (w : Bool) (_ : w ∈ (Set.univ : Set Bool)), G w = G true ⊔ G false := by
   simp [iSup_bool_eq]
 
-/-- Robust Bellman (Lemma 4.0) for one input and `W(x,u) = Bool`:
+/-- Robust Bellman equation for one input and `W(x,u) = Bool`:
 `V^r_{N+1}(z) = ℓ(z) + max(V^r_N(f(z,true)), V^r_N(f(z,false)))`. -/
 theorem value_succ_unit_bool {X : Type} (P : RobustProblem X Unit Bool)
     (hZ : ∀ z, (z, ()) ∈ P.Z) (hW : ∀ z, P.Wd z () = Set.univ) (N : ℕ) (z : X) :
@@ -64,11 +63,11 @@ theorem value_succ_unit_bool {X : Type} (P : RobustProblem X Unit Bool)
     cases u
     rw [hW z, iSup_univ_bool]
 
-/-- The states `x, y₁, y₂, s` of the system `E_R` (example C4.1). -/
+/-- The states `x, y₁, y₂, s` of the system `E_R` of `C4_1`. -/
 inductive ERState
   | x | y₁ | y₂ | s
 
-/-- Example C4.1, the system `E_R`: the input of `x` has successors `{y₁, y₂}` (`ℓ = 0`);
+/-- The system `E_R`: the input of `x` has successors `{y₁, y₂}` (`ℓ = 0`);
 the inputs `y₁ → y₁` (`ℓ = 0`), `y₂ → s` (`ℓ = 1`), `s → s` (`ℓ = 0`);
 `X_f = {y₁, y₂, s}`, `V_f(y₁) = 5`, `V_f(y₂) = V_f(s) = 0` (and `V_f(x) = 0`, irrelevant since
 `x ∉ X_f`). -/
@@ -161,7 +160,7 @@ theorem ER_sigma_one : ER.SigmaCond 1 := by
   · change ER.value 1 .s ⊔ ER.value 1 .s ≤ ER.value 0 .s ⊔ ER.value 0 .s
     rw [h1s, h0s]
 
-/-- Example C4.1 (`E_R`): `V^r_0 = (⊤,5,0,0)` and `V^r_1 = V^r_2 = (5,5,1,0)` on
+/-- `E_R`: `V^r_0 = (⊤,5,0,0)` and `V^r_1 = V^r_2 = (5,5,1,0)` on
 `(x, y₁, y₂, s)`; `Σ_1` and `RS_1` hold; `P_1` fails at `y₂`. -/
 theorem C4_1 :
     (ER.value 0 .x = ⊤ ∧ ER.value 0 .y₁ = 5 ∧ ER.value 0 .y₂ = 0 ∧ ER.value 0 .s = 0) ∧
@@ -177,11 +176,11 @@ theorem C4_1 :
   exact ⟨ER_value_zero, ER_value_one, ER_value_two, ER_sigma_one,
     (Robust.rs_iff_sigma ER 1).2 ER_sigma_one, ⟨hmem, hnot⟩, fun h => hnot (h .y₂ hmem)⟩
 
-/-- The states `x, y₁, y₂` of the system of example C4.2. -/
+/-- The states `x, y₁, y₂` of the system of `C4_2`. -/
 inductive ER2State
   | x | y₁ | y₂
 
-/-- Example C4.2, the system: `x` has one input with successors `{y₁, y₂}`; `y₁` and `y₂` have no
+/-- The system of `C4_2`: `x` has one input with successors `{y₁, y₂}`; `y₁` and `y₂` have no
 inputs; `X_f = {y₂}`; `ℓ ≡ 0`, `V_f ≡ 0`. -/
 def ER2 : RobustProblem ER2State Unit Bool where
   f z _ w := match z with
@@ -195,7 +194,7 @@ def ER2 : RobustProblem ER2State Unit Bool where
   Vf _ := 0
   Xf := {.y₂}
 
-/-- Example C4.2: `Σ_1` holds and `P_1` fails. -/
+/-- `Σ_1` holds and `P_1` fails. -/
 theorem C4_2 : ER2.SigmaCond 1 ∧ ¬ ER2.Pointwise 1 := by
   have h0y₁ : ER2.value 0 .y₁ = ⊤ := ER2.value_zero_of_notMem (by simp [ER2])
   have h0y₂ : ER2.value 0 .y₂ = 0 := (ER2.value_zero_of_mem (x := .y₂) (by simp [ER2])).trans rfl
@@ -216,9 +215,9 @@ theorem C4_2 : ER2.SigmaCond 1 ∧ ¬ ER2.Pointwise 1 := by
     rw [h1y₂, show ER2.value (1 - 1) .y₂ = 0 from h0y₂] at hle
     exact absurd hle (not_le.2 (EReal.coe_lt_top 0))
 
-/-! ### Example C1.1 (E1, Theorem 1.5) -/
+/-! ### `E1` (Theorem 1(e)) -/
 
-/-- Example C1.1 (E1): `(0,N) ∉ 𝒯` for every `N`; `(1,1) ∈ 𝒯`; `β = (∞, 0, 0, …)`;
+/-- `E1`: `(0,N) ∉ 𝒯` for every `N`; `(1,1) ∈ 𝒯`; `β = (∞, 0, 0, …)`;
 `S_1` fails and `S_2` holds; `N_S = 2` and `N_T = ∞`. -/
 theorem C1_1 :
     (∀ N : ℕ, (0, N) ∉ E1.problem.trueRungs) ∧ (1, 1) ∈ E1.problem.trueRungs ∧
@@ -249,21 +248,21 @@ theorem profile_onsets_of_principal {X U : Type*} (P : Problem X U) {k : ℕ} (h
   ⟨fun a => by rw [profile_eq_profileOf_trueRungs, h, profileOf_principalUpSet],
     onsets_of_trueRungs_eq_principal P hk h⟩
 
-/-! ### Example C1.2 (LeanMPC paper §9.5) -/
+/-! ### The four-state digraph problem of Section 5 -/
 
 namespace C12
 
-/-- The edges `E = {(0,0), (1,2), (2,0), (3,1)}` of example C1.2. -/
+/-- The edges `E = {(0,0), (1,2), (2,0), (3,1)}` of the four-state problem. -/
 def edges : Finset (Fin 4 × Fin 4) :=
   {(0, 0), (1, 2), (2, 0), (3, 1)}
 
-/-- The edge relation of example C1.2. -/
+/-- The edge relation of the four-state problem. -/
 def E (x y : Fin 4) : Prop :=
   (x, y) ∈ edges
 
 instance : DecidableRel E := fun x y => inferInstanceAs (Decidable ((x, y) ∈ edges))
 
-/-- Example C1.2: `P(V, E, T)` with `V = {0,1,2,3}` and `T = {0,1}`. -/
+/-- The four-state problem `P(V, E, T)` with `V = {0,1,2,3}` and `T = {0,1}`. -/
 abbrev problem : Problem (Fin 4) (Fin 4) :=
   Digraph.problem (Fin 4) E {0, 1}
 
@@ -277,8 +276,8 @@ theorem rung_iff (a b : ℕ) : problem.Rung a b ↔ 2 ≤ a + b :=
 
 end C12
 
-/-- Example C1.2: `R = {0,1,2}`, `R_2 = {0,2}`, `X_1 = {0,2,3}`, `X_2 = {0,1,2}`;
-`𝒯 = ↑(0,2)`; `β = (2,1,0,0,…)` (i.e. `β_a = 2 − a`); `N_S = N_T = 2`. -/
+/-- The four-state problem: `R = {0,1,2}`, `R_2 = {0,2}`, `X_1 = {0,2,3}`, `X_2 = {0,1,2}`;
+`𝒯 = ↑(0,2)`; `β = (2,1,0,0,…)` (that is `β_a = 2 − a`); `N_S = N_T = 2`. -/
 theorem C1_2 :
     C12.problem.R = {0, 1, 2} ∧ C12.problem.reach 2 = {0, 2} ∧
       C12.problem.feasible 1 = {0, 2, 3} ∧ C12.problem.feasible 2 = {0, 1, 2} ∧
@@ -299,21 +298,21 @@ theorem C1_2 :
       show Digraph.iterF C12.E {0, 1} 2 = {0, 1, 2} by decide]
     simp
 
-/-! ### Example C1.3 (2-cycle) -/
+/-! ### A 2-cycle -/
 
 namespace C13
 
-/-- The edges `E = {(0,1), (1,0)}` of example C1.3. -/
+/-- The edges `E = {(0,1), (1,0)}` of the 2-cycle. -/
 def edges : Finset (Fin 2 × Fin 2) :=
   {(0, 1), (1, 0)}
 
-/-- The edge relation of example C1.3. -/
+/-- The edge relation of the 2-cycle. -/
 def E (x y : Fin 2) : Prop :=
   (x, y) ∈ edges
 
 instance : DecidableRel E := fun x y => inferInstanceAs (Decidable ((x, y) ∈ edges))
 
-/-- Example C1.3: the 2-cycle `P(V, E, T)` with `V = {0,1}` and `T = {0}`. -/
+/-- The 2-cycle `P(V, E, T)` with `V = {0,1}` and `T = {0}`. -/
 abbrev problem : Problem (Fin 2) (Fin 2) :=
   Digraph.problem (Fin 2) E {0}
 
@@ -344,7 +343,7 @@ theorem not_rung (a b : ℕ) : ¬ problem.Rung a b := by
 
 end C13
 
-/-- Example C1.3 (2-cycle): `𝒯 = ∅`; `N_S = N_T = ∞`. -/
+/-- The 2-cycle: `𝒯 = ∅`; `N_S = N_T = ∞`. -/
 theorem C1_3 : C13.problem.trueRungs = ∅ ∧ C13.problem.onsetS = ⊤ ∧ C13.problem.onsetT = ⊤ := by
   have hT : C13.problem.trueRungs = ∅ :=
     Set.eq_empty_iff_forall_notMem.2 fun p hp => C13.not_rung _ _ hp.2
@@ -356,21 +355,21 @@ theorem C1_3 : C13.problem.trueRungs = ∅ ∧ C13.problem.onsetS = ⊤ ∧ C13.
     rw [hT] at h'
     exact h'
 
-/-! ### Example C1.4 (path) -/
+/-! ### A path -/
 
 namespace C14
 
-/-- The edges `E = {(0,1), (1,2), (2,3)}` of example C1.4. -/
+/-- The edges `E = {(0,1), (1,2), (2,3)}` of the path. -/
 def edges : Finset (Fin 4 × Fin 4) :=
   {(0, 1), (1, 2), (2, 3)}
 
-/-- The edge relation of example C1.4. -/
+/-- The edge relation of the path. -/
 def E (x y : Fin 4) : Prop :=
   (x, y) ∈ edges
 
 instance : DecidableRel E := fun x y => inferInstanceAs (Decidable ((x, y) ∈ edges))
 
-/-- Example C1.4: the path `P(V, E, T)` with `V = {0,1,2,3}` and `T = {3}`. -/
+/-- The path `P(V, E, T)` with `V = {0,1,2,3}` and `T = {3}`. -/
 abbrev problem : Problem (Fin 4) (Fin 4) :=
   Digraph.problem (Fin 4) E {3}
 
@@ -383,7 +382,7 @@ theorem rung_iff (a b : ℕ) : problem.Rung a b ↔ 4 ≤ a + b :=
 
 end C14
 
-/-- Example C1.4 (path): `𝒯 = ↑(0,4)`; `β = (4,3,2,1,0,…)` (i.e. `β_a = 4 − a`);
+/-- The path: `𝒯 = ↑(0,4)`; `β = (4,3,2,1,0,…)` (that is `β_a = 4 − a`);
 `N_S = N_T = 4`. -/
 theorem C1_4 :
     C14.problem.trueRungs = principalUpSet (0, 4) ∧
@@ -393,9 +392,9 @@ theorem C1_4 :
   obtain ⟨hβ, hS, hN⟩ := profile_onsets_of_principal C14.problem (by norm_num) hT
   exact ⟨hT, hβ, by exact_mod_cast hS, by exact_mod_cast hN⟩
 
-/-! ### Example C2.1 (E1 with `N = 2`) -/
+/-! ### `E1` with `N = 2` (Section 4) -/
 
-/-- Example C2.1 (E1, `N = 2`): `Rep_1(2)` holds; `Rep_2(2)` fails; `W_2(c,(c,z)) = ∅`. -/
+/-- `E1` with `N = 2`: `Rep_1(2)` holds; `Rep_2(2)` fails; `W_2(c,(c,z)) = ∅`. -/
 theorem C2_1 :
     E1.problem.Rep 2 1 ∧ ¬ E1.problem.Rep 2 2 ∧
       E1.problem.warmClass 2 2 E1.State.c ![E1.State.c, E1.State.z] = ∅ := by
@@ -416,9 +415,9 @@ theorem C2_1 :
     rw [h0, h2'] at h1'
     exact absurd h1' (by decide)
 
-/-! ### Example C3.2 (Example 1, Theorem 3.6) -/
+/-! ### The system of Example 1 -/
 
-/-- Example C3.2 (Example 1): `f(−1,0) = −1`; `f(−1,1/4) = −9/16`; `f(−9/16,1/4) = −289/65536`;
+/-- The system of Example 1: `f(−1,0) = −1`; `f(−1,1/4) = −9/16`; `f(−9/16,1/4) = −289/65536`;
 `f(−289/65536,(17/256)⁴) = 0`; `X_1 = [−1/2, 1/2]` for `P[[0,1]]`. -/
 theorem C3_2 :
     Example1.problem.f (-1) 0 = -1 ∧ Example1.problem.f (-1) (1 / 4) = -9 / 16 ∧
@@ -439,9 +438,9 @@ theorem C3_2 :
     congr 1
     norm_num
 
-/-! ### Examples C5.1–C5.3 (Theorem 5) -/
+/-! ### Finite robust feasibility systems: `C5_1`–`C5_3` -/
 
-/-- Example C5.1: `N^r_S(C_1) = 2`, `N^r_S(C_2) = 4`, `N^r_S(C_3) = 8`. -/
+/-- Counters: `N^r_S(C_1) = 2`, `N^r_S(C_2) = 4`, `N^r_S(C_3) = 8`. -/
 theorem C5_1 :
     (Counter.system 1).onset = 2 ∧ (Counter.system 2).onset = 4 ∧
       (Counter.system 3).onset = 8 := by
@@ -450,7 +449,7 @@ theorem C5_1 :
   · rw [(Counter.onset (k := 2)).1]; norm_num
   · rw [(Counter.onset (k := 3)).1]; norm_num
 
-/-- Example C5.2: `N^r_S(W_2) = 2`, `N^r_S(W_3) = 5`, `N^r_S(W_4) = 10`, `N^r_S(W_5) = 17`. -/
+/-- Wielandt systems: `N^r_S(W_2) = 2`, `N^r_S(W_3) = 5`, `N^r_S(W_4) = 10`, `N^r_S(W_5) = 17`. -/
 theorem C5_2 :
     (Wielandt.system 2 le_rfl).onset = 2 ∧ (Wielandt.system 3 (by norm_num)).onset = 5 ∧
       (Wielandt.system 4 (by norm_num)).onset = 10 ∧
@@ -463,7 +462,7 @@ theorem C5_2 :
 
 namespace C53
 
-/-- Example C5.3: the nominal 2-cycle `0 → 1 → 0` with `X_f = {0}`. -/
+/-- The nominal 2-cycle `0 → 1 → 0` with `X_f = {0}`. -/
 def system : FinRobust (Fin 2) where
   succ i := {{if i = 0 then 1 else 0}}
   ne i S hS := by
@@ -483,7 +482,7 @@ theorem feas_mod : ∀ N : ℕ, system.feas N = system.feas (N % 2)
 
 end C53
 
-/-- Example C5.3: for the nominal 2-cycle `0 → 1 → 0` with `X_f = {0}`, `RSF_N` fails for every
+/-- For the nominal 2-cycle `0 → 1 → 0` with `X_f = {0}`, `RSF_N` fails for every
 `N ≥ 1`. -/
 theorem C5_3 : C53.system.IsNominal ∧ ∀ (N : ℕ) [NeZero N], ¬ C53.system.RSF N := by
   refine ⟨fun x S hS => ⟨_, Finset.mem_singleton.1 hS⟩, fun N _ h => ?_⟩
@@ -496,9 +495,9 @@ theorem C5_3 : C53.system.IsNominal ∧ ∀ (N : ℕ) [NeZero N], ¬ C53.system.
     show (M + 1) % 2 = (M % 2 + 1) % 2 by omega] at h'
   exact h' hsub
 
-/-! ### Example C6.1 (ROT, Theorem 6.4) -/
+/-! ### Sampled-data MPC: the rotation example `C6_1` -/
 
-/-- Example C6.1: ROT with `ε = 1/100` and `a = 1/2`, for each of the two costs: `T_c = 25`;
+/-- ROT with `ε = 1/100` and `a = 1/2`, for each of the two costs: `T_c = 25`;
 `1 ∈ D_ε`; `1/2 ∉ D_ε`; `SH(1,1)` holds; `SH(1,1/2)` fails. -/
 theorem C6_1 (c : Rot.Cost) :
     Rot.Tc (1 / 100) (1 / 2) = 25 ∧ (1 : ℝ) ∈ Rot.D (1 / 100) ∧ (1 / 2 : ℝ) ∉ Rot.D (1 / 100) ∧

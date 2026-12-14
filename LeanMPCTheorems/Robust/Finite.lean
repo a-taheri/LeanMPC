@@ -3,15 +3,15 @@ module
 public import LeanMPCTheorems.Ladder.Onsets
 
 /-!
-# Finite robust feasibility systems (D5.1); Theorems 5.1, 5.3 and 5.4a
+# Finite robust feasibility systems
 
-* D5.1: `MPC.FinRobust` (successor sets, terminal set), `cpre` (`CPre`), `feas` (`X_N`), `RSF`
+* `MPC.FinRobust` (successor sets, terminal set), `cpre` (`CPre`), `feas` (`X_N`), `RSF`
   (`RSF_N`, `N ≥ 1` as `[NeZero N]`), `onset` (`N^r_S`); nominal systems: `IsNominal`, `R`, `Y`
   (`Y_N = X_N ∩ R`) and `preR` (`Pre_R`).
-* Theorem 5.1: `FinRobust.rsf_succ`, `FinRobust.rsf_iff_eventuallyConst`,
+* Onsets: `FinRobust.rsf_succ`, `FinRobust.rsf_iff_eventuallyConst`,
   `FinRobust.onset_le_two_pow`.
-* Theorem 5.3: `FinRobust.cpre_iff_monotone`.
-* Theorem 5.4a: `FinRobust.decision_criterion`.
+* The maps `CPre`: `FinRobust.cpre_iff_monotone`.
+* Decision criterion: `FinRobust.decision_criterion`.
 
 Each input is identified with its successor set: `succ x` is the finite set of the sets `Succ(x,u)`.
 -/
@@ -20,7 +20,7 @@ Each input is identified with its successor set: `succ x` is the finite set of t
 
 namespace MPC
 
-/-- D5.1 (finite robust feasibility system): for every state `x`, the successor sets
+/-- Finite robust feasibility system: for every state `x`, the successor sets
 `Succ(x,u)` (one per input `u`), all nonempty; and the terminal set `X_f`. -/
 structure FinRobust (X : Type*) [Fintype X] [DecidableEq X] where
   /-- the successor sets `Succ(x,u)`, one per input `u` -/
@@ -75,31 +75,31 @@ namespace FinRobust
 
 variable {X : Type*} [Fintype X] [DecidableEq X] (P : FinRobust X)
 
-/-- D5.1: `CPre(Y) = { x : ∃ S ∈ succ(x), S ⊆ Y }`. -/
+/-- `CPre(Y) = { x : ∃ S ∈ succ(x), S ⊆ Y }`. -/
 def cpre (Y : Finset X) : Finset X :=
   Finset.univ.filter fun x => ∃ S ∈ P.succ x, S ⊆ Y
 
-/-- D5.1: `X_0 = X_f` and `X_{N+1} = CPre(X_N)`. -/
+/-- `X_0 = X_f` and `X_{N+1} = CPre(X_N)`. -/
 def feas (N : ℕ) : Finset X :=
   P.cpre^[N] P.Xf
 
-/-- D5.1: `RSF_N :⇔ ∀ x ∀ S ∈ succ(x), S ⊆ X_{N−1} ⇒ S ⊆ X_N` (`N ≥ 1` is `[NeZero N]`). -/
+/-- `RSF_N :⇔ ∀ x ∀ S ∈ succ(x), S ⊆ X_{N−1} ⇒ S ⊆ X_N` (`N ≥ 1` is `[NeZero N]`). -/
 def RSF (N : ℕ) [NeZero N] : Prop :=
   ∀ x, ∀ S ∈ P.succ x, S ⊆ P.feas (N - 1) → S ⊆ P.feas N
 
-/-- D5.1: `N^r_S = min { N ≥ 1 : RSF_N } ∈ ℕ∞`. -/
+/-- `N^r_S = min { N ≥ 1 : RSF_N } ∈ ℕ∞`. -/
 noncomputable def onset : ℕ∞ :=
   ⨅ (N : ℕ) (_ : NeZero N) (_ : P.RSF N), (N : ℕ∞)
 
-/-- D5.1 (nominal system): every successor set is a singleton. -/
+/-- Nominal system: every successor set is a singleton. -/
 def IsNominal : Prop :=
   ∀ x, ∀ S ∈ P.succ x, ∃ y, S = {y}
 
-/-- D5.1: `R = ⋃_x ⋃_{S ∈ succ(x)} S` (for nominal systems, `m = |R|`). -/
+/-- `R = ⋃_x ⋃_{S ∈ succ(x)} S` (for nominal systems, `m = |R|`). -/
 def R : Finset X :=
   Finset.univ.biUnion fun x => (P.succ x).biUnion id
 
-/-- D5.1: `Y_N = X_N ∩ R`. -/
+/-- `Y_N = X_N ∩ R`. -/
 def Y (N : ℕ) : Finset X :=
   P.feas N ∩ P.R
 
@@ -183,13 +183,13 @@ theorem eventuallyConst_of_rsf {N : ℕ} [NeZero N] (h : P.RSF N) :
   obtain ⟨s, hs⟩ := hex
   exact ⟨N + s, P.feas_stable hs⟩
 
-/-! ### Theorem 5.1 -/
+/-! ### Onsets -/
 
-/-- Theorem 5.1: `RSF_N ⇒ RSF_{N+1}`. -/
+/-- `RSF_N ⇒ RSF_{N+1}`. -/
 theorem rsf_succ (N : ℕ) [NeZero N] (h : P.RSF N) : P.RSF (N + 1) :=
   P.rsf_of_subset (by rw [Nat.add_sub_cancel]; exact P.feas_subset_succ_of_rsf h)
 
-/-- Theorem 5.1: some `RSF_N` with `N ≥ 1` holds iff `(X_N)_N` is eventually constant. -/
+/-- Some `RSF_N` with `N ≥ 1` holds iff `(X_N)_N` is eventually constant. -/
 theorem rsf_iff_eventuallyConst :
     (∃ (N : ℕ) (_ : NeZero N), P.RSF N) ↔ ∃ K, ∀ N, K ≤ N → P.feas N = P.feas K := by
   constructor
@@ -207,7 +207,7 @@ theorem exists_feas_eq_succ (h : ∃ (N : ℕ) (_ : NeZero N), P.RSF N) :
   rw [Finset.card_univ, Fintype.card_finset] at hi
   exact ⟨i, hi, heq⟩
 
-/-- Theorem 5.1: if some `RSF_N` (`N ≥ 1`) holds, then `N^r_S ≤ 2^n` with `n = |X|`. -/
+/-- If some `RSF_N` (`N ≥ 1`) holds, then `N^r_S ≤ 2^n` with `n = |X|`. -/
 theorem onset_le_two_pow (h : ∃ (N : ℕ) (_ : NeZero N), P.RSF N) :
     P.onset ≤ 2 ^ Fintype.card X := by
   obtain ⟨i, hi, heq⟩ := P.exists_feas_eq_succ h
@@ -215,9 +215,9 @@ theorem onset_le_two_pow (h : ∃ (N : ℕ) (_ : NeZero N), P.RSF N) :
   refine (P.onset_le hR).trans ?_
   exact_mod_cast hi
 
-/-! ### Theorem 5.3 -/
+/-! ### The maps `CPre` -/
 
-/-- Theorem 5.3: a map `F : Finset X → Finset X` equals `CPre` of some finite robust feasibility
+/-- A map `F : Finset X → Finset X` equals `CPre` of some finite robust feasibility
 system on `X` iff `F` is monotone and `F(∅) = ∅`. -/
 theorem cpre_iff_monotone (F : Finset X → Finset X) :
     (∃ P : FinRobust X, P.cpre = F) ↔ Monotone F ∧ F ∅ = ∅ := by
@@ -239,9 +239,9 @@ theorem cpre_iff_monotone (F : Finset X → Finset X) :
         exact absurd hx (Finset.notMem_empty x)
       · exact ⟨Z, Finset.mem_filter.2 ⟨Finset.mem_univ _, hx, hne⟩, subset_rfl⟩
 
-/-! ### Theorem 5.4a -/
+/-! ### Decision criterion -/
 
-/-- Theorem 5.4a (bounded iteration): `(∃ N ≥ 1, RSF_N) ⇔ RSF_{2^n} ⇔ X_{2^n} = X_{2^n+1}`,
+/-- Bounded iteration: `(∃ N ≥ 1, RSF_N) ⇔ RSF_{2^n} ⇔ X_{2^n} = X_{2^n+1}`,
 with `n = |X|`. -/
 theorem decision_criterion :
     ((∃ (N : ℕ) (_ : NeZero N), P.RSF N) ↔ P.RSF (2 ^ Fintype.card X)) ∧

@@ -3,15 +3,15 @@ module
 public import LeanMPCTheorems.Ladder.Profiles
 
 /-!
-# Theorems 1.4 and 1.5: onsets; two states suffice, one does not
+# Theorem 1(d) and (e): onsets; two states suffice, one does not
 
-* 1.4(i): `MPC.onsetS_le_onsetT`, `MPC.onsetS_eq_one_iff`;
-* 1.4(ii): `MPC.shiftProp_iff_onsetS_le`, `MPC.wtc_iff_onsetT_le`;
-* 1.4(iv): `MPC.Digraph.wtc_iff_terminalLaw`;
-* 1.5: `MPC.E1.trueRungs`, `MPC.E1.onsets` (i), `MPC.E1.no_terminalLaw` (ii),
-  `MPC.E1.feasibleSets` (iii), `MPC.onsetS_of_unique` (iv).
+* Theorem 1(d): `MPC.onsetS_le_onsetT`, `MPC.onsetS_eq_one_iff`, `MPC.shiftProp_iff_onsetS_le`,
+  `MPC.wtc_iff_onsetT_le`, `MPC.Digraph.wtc_iff_terminalLaw`;
+* Theorem 1(e): `MPC.E1.trueRungs`, `MPC.E1.onsets`, `MPC.E1.no_terminalLaw`,
+  `MPC.E1.feasibleSets`, `MPC.onsetS_of_unique`.
 
-Theorem 1.4(iii) is proved in `LeanMPCTheorems/Ladder/Realisation.lean`.
+The realisation of the onsets in Theorem 1(d), `MPC.onset_pair_realised`, is proved in
+`LeanMPCTheorems/Ladder/Realisation.lean`.
 
 Tools for finite digraph problems: on a feasibility-only problem, `Λ(a,b)` says that every
 `s ∈ R_b` with `s ∈ X_a` lies in `X_{a+1}` (`MPC.Problem.rung_iff_of_isFeasibilityOnly`); for a
@@ -117,7 +117,7 @@ theorem shiftProp_of_wtc {N : ℕ} [NeZero N] (h : P.WTC N) : P.ShiftProp N :=
   (rung_iff_shiftProp P N).1 ((trueRungs_isUpSet P).2 _ ((rung_zero_iff_wtc P N).2 h)
     (N - 1, N) (show N - 1 ≤ N by omega) ⟨Nat.zero_le _, le_rfl⟩)
 
-/-- Theorem 1.4(ii): for `N ≥ 1`, `S_N ⇔ N_S ≤ N`. -/
+/-- Theorem 1(d): for `N ≥ 1`, `S_N ⇔ N_S ≤ N`. -/
 theorem shiftProp_iff_onsetS_le (N : ℕ) [NeZero N] : P.ShiftProp N ↔ P.onsetS ≤ N := by
   refine ⟨onsetS_le P, fun h => ?_⟩
   by_contra hS
@@ -129,7 +129,7 @@ theorem shiftProp_iff_onsetS_le (N : ℕ) [NeZero N] : P.ShiftProp N ↔ P.onset
   norm_cast at h'
   omega
 
-/-- Theorem 1.4(ii): for `N ≥ 1`, `WTC_N ⇔ N_T ≤ N`. -/
+/-- Theorem 1(d): for `N ≥ 1`, `WTC_N ⇔ N_T ≤ N`. -/
 theorem wtc_iff_onsetT_le (N : ℕ) (hN : 1 ≤ N) : P.WTC N ↔ P.onsetT ≤ N := by
   refine ⟨onsetT_le P hN, fun h => ?_⟩
   by_contra hW
@@ -141,13 +141,13 @@ theorem wtc_iff_onsetT_le (N : ℕ) (hN : 1 ≤ N) : P.WTC N ↔ P.onsetT ≤ N 
   norm_cast at h'
   omega
 
-/-- Theorem 1.4(i): `N_S ≤ N_T`. -/
+/-- Theorem 1(d): `N_S ≤ N_T`. -/
 theorem onsetS_le_onsetT : P.onsetS ≤ P.onsetT :=
   le_onsetT P fun N hN hW => by
     have : NeZero N := ⟨by omega⟩
     exact onsetS_le P (shiftProp_of_wtc P hW)
 
-/-- Theorem 1.4(i): `N_S = 1 ⇔ N_T = 1`. -/
+/-- Theorem 1(d): `N_S = 1 ⇔ N_T = 1`. -/
 theorem onsetS_eq_one_iff : P.onsetS = 1 ↔ P.onsetT = 1 := by
   have hS : P.onsetS = 1 ↔ P.ShiftProp 1 := by
     rw [shiftProp_iff_onsetS_le P 1, Nat.cast_one]
@@ -216,8 +216,8 @@ theorem rung_iff (a b : ℕ) :
       s ∈ (problem V E T).feasible a → s ∈ (problem V E T).feasible (a + 1) :=
   Problem.rung_iff_of_isFeasibilityOnly _ (problem_isFeasibilityOnly E T) a b
 
-/-- Theorem 1.4(iv): for finite digraph problems and `N ∈ ℕ`, `WTC_N` holds iff some `κ_f`
-satisfies (4)–(6) on `X_f ∩ R_N`. -/
+/-- Theorem 1(d): for finite digraph problems and `N ∈ ℕ`, `WTC_N` holds iff some `κ_f`
+satisfies (3)–(5) on `X_f ∩ R_N`. -/
 theorem wtc_iff_terminalLaw (N : ℕ) :
     (problem V E T).WTC N ↔
       ∃ κf : V → V, (problem V E T).TerminalLaw κf ((problem V E T).Xf ∩ (problem V E T).reach N) :=
@@ -344,7 +344,7 @@ theorem trueRungs_eq_principal_of {X U : Type*} (P : Problem X U) {k : ℕ}
   show a ≤ N ∧ k ≤ a + (N - a) ↔ a ≤ N ∧ (0 ≤ a ∧ k ≤ N)
   omega
 
-/-! ### Theorem 1.5 -/
+/-! ### Theorem 1(e) -/
 
 namespace E1
 
@@ -368,7 +368,7 @@ def E (x y : State) : Prop :=
 
 instance : DecidableRel E := fun x y => inferInstanceAs (Decidable ((x, y) ∈ edges))
 
-/-- Theorem 1.5: `E1 = P({c,z}, E, {z})`. -/
+/-- Theorem 1(e): `E1 = P({c,z}, E, {z})`. -/
 abbrev problem : Problem State State :=
   Digraph.problem State E {z}
 
@@ -401,12 +401,12 @@ theorem rung_iff (a b : ℕ) : problem.Rung a b ↔ 1 ≤ a := by
     rw [feasible_ge_two (a + 1) (by omega)]
     exact Finset.mem_coe.2 (Finset.mem_univ s)
 
-/-- Theorem 1.5(i): `𝒯(E1) = { (a,N) ∈ Ω : a ≥ 1 }`. -/
+/-- Theorem 1(e): `𝒯(E1) = { (a,N) ∈ Ω : a ≥ 1 }`. -/
 theorem trueRungs : problem.trueRungs = {p | p ∈ Omega ∧ 1 ≤ p.1} := by
   ext ⟨a, N⟩
   exact and_congr Iff.rfl (rung_iff a (N - a))
 
-/-- Theorem 1.5(i): `N_S(E1) = 2` and `N_T(E1) = ∞`. -/
+/-- Theorem 1(e): `N_S(E1) = 2` and `N_T(E1) = ∞`. -/
 theorem onsets : problem.onsetS = 2 ∧ problem.onsetT = ⊤ := by
   have hS : ∀ (N : ℕ) [NeZero N], problem.ShiftProp N ↔ 2 ≤ N := fun N _ => by
     rw [← rung_iff_shiftProp, Problem.mem_trueRungs, rung_iff]
@@ -423,7 +423,7 @@ theorem onsets : problem.onsetS = 2 ∧ problem.onsetT = ⊤ := by
   rw [Problem.mem_trueRungs, rung_iff] at h'
   exact absurd h'.2 (by simp)
 
-/-- Theorem 1.5(ii): for every `N ≥ 1`, `z ∈ X_f ∩ R_N`, and no `κ_f` satisfies (4) and (5)
+/-- Theorem 1(e): for every `N ≥ 1`, `z ∈ X_f ∩ R_N`, and no `κ_f` satisfies (3) and (4)
 at `z`. -/
 theorem no_terminalLaw :
     ∀ N : ℕ, 1 ≤ N → z ∈ problem.Xf ∩ problem.reach N ∧
@@ -436,7 +436,7 @@ theorem no_terminalLaw :
   rw [h5'] at h4'
   exact absurd h4' (by decide)
 
-/-- Theorem 1.5(iii): `X_1 = {c}`; the one-step plan `(z)` lies in `A_1(c)`; `z ∉ X_1`; and
+/-- Theorem 1(e): `X_1 = {c}`; the one-step plan `(z)` lies in `A_1(c)`; `z ∉ X_1`; and
 `X_N = {c,z}` for every `N ≥ 2`. -/
 theorem feasibleSets :
     problem.feasible 1 = {c} ∧ ![z] ∈ problem.admSet 1 c ∧ z ∉ problem.feasible 1 ∧
@@ -450,12 +450,12 @@ theorem feasibleSets :
 
 end E1
 
-/-- "`X` has exactly one element", as used in Theorem 1.5(iv), is `Nonempty (Unique X)`. -/
+/-- "`X` has exactly one element", as used in Theorem 1(e), is `Nonempty (Unique X)`. -/
 theorem exists_forall_eq_iff_nonempty_unique {X : Type*} :
     (∃ x₀ : X, ∀ x : X, x = x₀) ↔ Nonempty (Unique X) :=
   ⟨fun ⟨x₀, h⟩ => ⟨⟨⟨x₀⟩, h⟩⟩, fun ⟨u⟩ => ⟨default, u.uniq⟩⟩
 
-/-- Theorem 1.5(iv): every problem whose state type has exactly one element has
+/-- Theorem 1(e): every problem whose state type has exactly one element has
 `N_S ∈ {1, ∞}`. -/
 theorem onsetS_of_unique {X U : Type*} (P : Problem X U) (hX : ∃ x₀ : X, ∀ x : X, x = x₀) :
     P.onsetS = 1 ∨ P.onsetS = ⊤ := by

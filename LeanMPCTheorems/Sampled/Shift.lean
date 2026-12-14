@@ -3,10 +3,10 @@ module
 public import LeanMPCTheorems.Sampled.System
 
 /-!
-# Theorems 6.1–6.3 and 6.5 (sampled shift property)
+# Sampled shift property
 
-* 6.1: `CT.sh_iff` — `SH(T,δ) ⇔ ∀ y ∈ R_δ, V_T(y) ≤ V_{T−δ}(y)`, i.e. `Λ_δ(T−δ, δ)`.
-* 6.2: `CT.sh_mono`; 6.3: `CT.sh_mul`; 6.5: `CT.sh_of_terminal`.
+* `CT.sh_iff`: `SH(T,δ) ⇔ ∀ y ∈ R_δ, V_T(y) ≤ V_{T−δ}(y)`, that is `Λ_δ(T−δ, δ)`.
+* `CT.sh_mono`, `CT.sh_mul`, `CT.sh_of_terminal`.
 
 Every statement assumes `0 < δ ≤ T`.
 -/
@@ -21,7 +21,7 @@ namespace CT
 
 variable {X Sig : Type*} (P : CTSystem X Sig)
 
-/-- Theorem 6.1: for `0 < δ ≤ T`, `SH(T,δ) ⇔ ∀ y ∈ R_δ, V_T(y) ≤ V_{T−δ}(y)`, i.e.
+/-- For `0 < δ ≤ T`, `SH(T,δ) ⇔ ∀ y ∈ R_δ, V_T(y) ≤ V_{T−δ}(y)`, that is
 `SH(T,δ) ⇔ Λ_δ(T−δ, δ)`. -/
 theorem sh_iff (T δ : ℝ≥0) (_hδ : 0 < δ) (hδT : δ ≤ T) :
     (P.SH T δ ↔ ∀ y ∈ P.reach δ, P.value T y ≤ P.value (T - δ) y) ∧
@@ -53,7 +53,7 @@ theorem sh_iff (T δ : ℝ≥0) (_hδ : 0 < δ) (hδT : δ ≤ T) :
   unfold CTSystem.Diag
   rw [tsub_add_cancel_of_le hδT]
 
-/-- Theorem 6.2: for `0 < δ ≤ T ≤ T′`, `SH(T,δ) ⇒ SH(T′,δ)`. -/
+/-- For `0 < δ ≤ T ≤ T′`, `SH(T,δ) ⇒ SH(T′,δ)`. -/
 theorem sh_mono (T T' δ : ℝ≥0) (hδ : 0 < δ) (hδT : δ ≤ T) (hTT' : T ≤ T') (h : P.SH T δ) :
     P.SH T' δ := by
   rw [(sh_iff P T δ hδ hδT).2] at h
@@ -62,7 +62,7 @@ theorem sh_mono (T T' δ : ℝ≥0) (hδ : 0 < δ) (hδT : δ ≤ T) (hTT' : T �
   rwa [add_tsub_cancel_right, show T - δ + (T' - T) = T' - δ by
     rw [← tsub_add_tsub_cancel hTT' hδT, add_comm]] at h'
 
-/-- Theorem 6.3: for `0 < δ ≤ T` and every integer `k ≥ 1`, `SH(T,δ) ⇒ SH(T + (k−1)δ, kδ)`. -/
+/-- For `0 < δ ≤ T` and every integer `k ≥ 1`, `SH(T,δ) ⇒ SH(T + (k−1)δ, kδ)`. -/
 theorem sh_mul (T δ : ℝ≥0) (k : ℕ) (hδ : 0 < δ) (hδT : δ ≤ T) (hk : 1 ≤ k) (h : P.SH T δ) :
     P.SH (T + ((k : ℝ≥0) - 1) * δ) (k * δ) := by
   have hk' : (1 : ℝ≥0) ≤ k := by exact_mod_cast hk
@@ -95,7 +95,7 @@ theorem sh_mul (T δ : ℝ≥0) (k : ℕ) (hδ : 0 < δ) (hδT : δ ≤ T) (hk :
   rwa [show T - δ + (k : ℝ≥0) * δ = T + ((k : ℝ≥0) - 1) * δ by
     rw [hkδ, ← add_assoc, tsub_add_cancel_of_le hδT]] at hfin
 
-/-- Theorem 6.5: for `0 < δ ≤ T`, if `V_δ(y) ≤ V_0(y)` for every `y ∈ R_T`, then `SH(T,δ)`. -/
+/-- For `0 < δ ≤ T`, if `V_δ(y) ≤ V_0(y)` for every `y ∈ R_T`, then `SH(T,δ)`. -/
 theorem sh_of_terminal (T δ : ℝ≥0) (hδ : 0 < δ) (hδT : δ ≤ T)
     (h : ∀ y ∈ P.reach T, P.value δ y ≤ P.value 0 y) : P.SH T δ := by
   have h0 : P.Diag δ 0 T := fun y hy => by rw [zero_add]; exact h y hy

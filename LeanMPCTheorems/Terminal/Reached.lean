@@ -3,19 +3,19 @@ module
 public import LeanMPCTheorems.Ladder.Rungs
 
 /-!
-# Theorems 3.1–3.5: only reached terminal states matter
+# Only reached terminal states matter
 
-* D3: `MPC.Problem.withTerminal` (P[S]), `MPC.Problem.Gamma` (Γ_S(y)), `MPC.Problem.WTCSet`
+* `MPC.Problem.withTerminal` (P[S]), `MPC.Problem.Gamma` (Γ_S(y)), `MPC.Problem.WTCSet`
   (WTC(S)), `MPC.Problem.CL` (CL(S)), `MPC.Problem.wtcFamily` (𝒲), `MPC.Problem.clFamily` (𝒞),
   `MPC.Problem.wStar` (W*), `MPC.Problem.cStar` (C*). "Attained" is `MPC.InfAttained`.
-* Theorem 3.1 `MPC.reachedTerminal_eq`; 3.2 `MPC.cl_imp_wtc`, `MPC.wtc_iff_inter_reach`,
-  `MPC.wtc_iff_cl_inter_reach` (with `MPC.gamma_attained_of_finite`); 3.3 `MPC.wtcFamily_sUnion`,
-  `MPC.clFamily_sUnion`, `MPC.largest_terminal_mono`; 3.4 `MPC.noGain_of_attained`;
-  3.5 `MPC.gapExample`.
+* `MPC.reachedTerminal_eq`; `MPC.cl_imp_wtc`, `MPC.wtc_iff_inter_reach`,
+  `MPC.wtc_iff_cl_inter_reach` (with `MPC.gamma_attained_of_finite`); `MPC.wtcFamily_sUnion`,
+  `MPC.clFamily_sUnion`, `MPC.largest_terminal_mono`; `MPC.noGain_of_attained`;
+  `MPC.gapExample`.
 
-The D3 remark "if `Nonempty (X → U)`, then CL(S) ⇔ some κ_f satisfies (4)–(6) on S for P[S]" is
-`MPC.cl_iff_exists_terminalLaw`. Without the hypothesis
-the remark is false (`MPC.cl_iff_exists_terminalLaw_needs_maps`).
+If `Nonempty (X → U)`, then CL(S) ⇔ some κ_f satisfies (3)–(5) on S for P[S]
+(`MPC.cl_iff_exists_terminalLaw`). Without the hypothesis
+this is false (`MPC.cl_iff_exists_terminalLaw_needs_maps`).
 -/
 
 @[expose] public section
@@ -26,9 +26,9 @@ namespace Problem
 
 variable {X U : Type*} (P : Problem X U)
 
-/-! ### D3 -/
+/-! ### Terminal sets -/
 
-/-- D3: `P[S]`, the problem with terminal set `S` (and the same `f`, `Z`, `ℓ`, `V_f`). -/
+/-- `P[S]`, the problem with terminal set `S` (and the same `f`, `Z`, `ℓ`, `V_f`). -/
 def withTerminal (S : Set X) : Problem X U where
   f := P.f
   Z := P.Z
@@ -36,31 +36,31 @@ def withTerminal (S : Set X) : Problem X U where
   Vf := P.Vf
   Xf := S
 
-/-- D3: `Γ_S(y) = { ℓ(y,v) + V_f(f(y,v)) : (y,v) ∈ Z, f(y,v) ∈ S } ⊆ ℝ`. -/
+/-- `Γ_S(y) = { ℓ(y,v) + V_f(f(y,v)) : (y,v) ∈ Z, f(y,v) ∈ S } ⊆ ℝ`. -/
 def Gamma (S : Set X) (y : X) : Set ℝ :=
   {c | ∃ v, (y, v) ∈ P.Z ∧ P.f y v ∈ S ∧ P.ℓ y v + P.Vf (P.f y v) = c}
 
-/-- D3: `WTC(S) :⇔ ∀ y ∈ S ∩ R, inf Γ_S(y) ≤ V_f(y)` (infimum in `EReal`). -/
+/-- `WTC(S) :⇔ ∀ y ∈ S ∩ R, inf Γ_S(y) ≤ V_f(y)` (infimum in `EReal`). -/
 def WTCSet (S : Set X) : Prop :=
   ∀ y ∈ S ∩ P.R, ⨅ c ∈ P.Gamma S y, (c : EReal) ≤ P.Vf y
 
-/-- D3: `CL(S) :⇔ ∀ y ∈ S ∃ v: (y,v) ∈ Z ∧ f(y,v) ∈ S ∧ ℓ(y,v) + V_f(f(y,v)) ≤ V_f(y)`. -/
+/-- `CL(S) :⇔ ∀ y ∈ S ∃ v: (y,v) ∈ Z ∧ f(y,v) ∈ S ∧ ℓ(y,v) + V_f(f(y,v)) ≤ V_f(y)`. -/
 def CL (S : Set X) : Prop :=
   ∀ y ∈ S, ∃ v, (y, v) ∈ P.Z ∧ P.f y v ∈ S ∧ P.ℓ y v + P.Vf (P.f y v) ≤ P.Vf y
 
-/-- D3: `𝒲 = { S : WTC(S) }`. -/
+/-- `𝒲 = { S : WTC(S) }`. -/
 def wtcFamily : Set (Set X) :=
   {S | P.WTCSet S}
 
-/-- D3: `𝒞 = { S : CL(S) }`. -/
+/-- `𝒞 = { S : CL(S) }`. -/
 def clFamily : Set (Set X) :=
   {S | P.CL S}
 
-/-- D3: `W* = ⋃ 𝒲`. -/
+/-- `W* = ⋃ 𝒲`. -/
 def wStar : Set X :=
   ⋃₀ P.wtcFamily
 
-/-- D3: `C* = ⋃ 𝒞`. -/
+/-- `C* = ⋃ 𝒞`. -/
 def cStar : Set X :=
   ⋃₀ P.clFamily
 
@@ -159,11 +159,11 @@ theorem gamma_inter_reach (S : Set X) (y : X) : P.Gamma (S ∩ P.R) y = P.Gamma 
 
 end Problem
 
-/-! ### Theorems 3.1–3.5 -/
+/-! ### Reached terminal states -/
 
 variable {X U : Type*} (P : Problem X U)
 
-/-- Theorem 3.1: for every `S ⊆ X`, every `N ≥ 1` and every `x`, `P[S]` and `P[S ∩ R_N]` have the
+/-- For every `S ⊆ X`, every `N ≥ 1` and every `x`, `P[S]` and `P[S ∩ R_N]` have the
 same admissible plans at `x`, the same costs and the same value `V_N(x)`; the same holds for
 `P[S]` and `P[S ∩ R]`. -/
 theorem reachedTerminal_eq (S : Set X) (N : ℕ) (hN : 1 ≤ N) (x : X) :
@@ -181,17 +181,17 @@ theorem reachedTerminal_eq (S : Set X) (N : ℕ) (hN : 1 ≤ N) (x : X) :
     ⟨h2, fun u => by rw [Problem.cost_withTerminal, Problem.cost_withTerminal],
       P.value_withTerminal_congr h2⟩⟩
 
-/-- Theorem 3.2: `CL(S) ⇒ WTC(S)`. -/
+/-- `CL(S) ⇒ WTC(S)`. -/
 theorem cl_imp_wtc (S : Set X) : P.CL S → P.WTCSet S := by
   intro hCL y hy
   obtain ⟨v, hvZ, hvS, hle⟩ := hCL y hy.1
   exact (iInf₂_le _ ⟨v, hvZ, hvS, rfl⟩).trans (EReal.coe_le_coe_iff.2 hle)
 
-/-- Theorem 3.2: `WTC(S) ⇔ WTC(S ∩ R)`. -/
+/-- `WTC(S) ⇔ WTC(S ∩ R)`. -/
 theorem wtc_iff_inter_reach (S : Set X) : P.WTCSet S ↔ P.WTCSet (S ∩ P.R) := by
   simp only [Problem.WTCSet, P.gamma_inter_reach, Set.inter_assoc, Set.inter_self]
 
-/-- Theorem 3.2: if `inf Γ_S(y)` is attained for every `y ∈ S ∩ R` with `Γ_S(y) ≠ ∅`, then
+/-- If `inf Γ_S(y)` is attained for every `y ∈ S ∩ R` with `Γ_S(y) ≠ ∅`, then
 `WTC(S) ⇔ CL(S ∩ R)`. -/
 theorem wtc_iff_cl_inter_reach (S : Set X)
     (hatt : ∀ y ∈ S ∩ P.R, P.Gamma S y ≠ ∅ → InfAttained (P.Gamma S y)) :
@@ -210,7 +210,7 @@ theorem wtc_iff_cl_inter_reach (S : Set X)
   · intro hCL
     exact (wtc_iff_inter_reach P S).2 (cl_imp_wtc P _ hCL)
 
-/-- Theorem 3.2 ("this holds in particular when U is finite"): if `U` is finite and
+/-- If `U` is finite and
 `Γ_S(y) ≠ ∅`, then `inf Γ_S(y)` is attained. -/
 theorem gamma_attained_of_finite [Finite U] (S : Set X) (y : X) (h : P.Gamma S y ≠ ∅) :
     InfAttained (P.Gamma S y) := by
@@ -219,9 +219,9 @@ theorem gamma_attained_of_finite [Finite U] (S : Set X) (y : X) (h : P.Gamma S y
   rintro c ⟨v, -, -, rfl⟩
   exact ⟨v, rfl⟩
 
-/-- D3 (remark): if some map `X → U` exists, then `CL(S)` holds iff some `κ_f` satisfies (4)–(6)
+/-- If some map `X → U` exists, then `CL(S)` holds iff some `κ_f` satisfies (3)–(5)
 on `S` for `P[S]`. Without the hypothesis `Nonempty (X → U)`
-the remark is false (`MPC.cl_iff_exists_terminalLaw_needs_maps`). -/
+this is false (`MPC.cl_iff_exists_terminalLaw_needs_maps`). -/
 theorem cl_iff_exists_terminalLaw (hXU : Nonempty (X → U)) (S : Set X) :
     P.CL S ↔ ∃ κf : X → U, (P.withTerminal S).TerminalLaw κf S := by
   classical
@@ -244,7 +244,7 @@ theorem cl_iff_exists_terminalLaw_needs_maps :
   ⟨⟨fun x _ => x, ∅, fun _ e => e.elim, fun _ => 0, ∅⟩, ∅, fun y hy => by simp at hy,
     fun ⟨κf, _⟩ => (κf ()).elim⟩
 
-/-- Theorem 3.3: `𝒲` is closed under arbitrary unions, and `W* ∈ 𝒲`. -/
+/-- `𝒲` is closed under arbitrary unions, and `W* ∈ 𝒲`. -/
 theorem wtcFamily_sUnion :
     (∀ F ⊆ P.wtcFamily, ⋃₀ F ∈ P.wtcFamily) ∧ P.wStar ∈ P.wtcFamily := by
   have h : ∀ F ⊆ P.wtcFamily, ⋃₀ F ∈ P.wtcFamily := by
@@ -255,7 +255,7 @@ theorem wtcFamily_sUnion :
       (hS y ⟨hyS, hyR⟩)
   exact ⟨h, h _ le_rfl⟩
 
-/-- Theorem 3.3: `𝒞` is closed under arbitrary unions, `C* ∈ 𝒞`, and `C* ⊆ W*`. -/
+/-- `𝒞` is closed under arbitrary unions, `C* ∈ 𝒞`, and `C* ⊆ W*`. -/
 theorem clFamily_sUnion :
     (∀ F ⊆ P.clFamily, ⋃₀ F ∈ P.clFamily) ∧ P.cStar ∈ P.clFamily ∧ P.cStar ⊆ P.wStar := by
   have h : ∀ F ⊆ P.clFamily, ⋃₀ F ∈ P.clFamily := by
@@ -265,7 +265,7 @@ theorem clFamily_sUnion :
     exact ⟨v, hvZ, ⟨S, hSF, hvS⟩, hle⟩
   exact ⟨h, h _ le_rfl, Set.sUnion_mono fun S hS => cl_imp_wtc P S hS⟩
 
-/-- Theorem 3.3: for every `S ∈ 𝒲` and `N ≥ 1`, `X_N(P[S]) ⊆ X_N(P[W*])` and
+/-- For every `S ∈ 𝒲` and `N ≥ 1`, `X_N(P[S]) ⊆ X_N(P[W*])` and
 `V_N(P[S]) ≥ V_N(P[W*])`; the same holds for `𝒞` and `C*`. -/
 theorem largest_terminal_mono :
     (∀ S ∈ P.wtcFamily, ∀ N : ℕ, 1 ≤ N →
@@ -279,7 +279,7 @@ theorem largest_terminal_mono :
     fun _ hS N _ => ⟨P.feasible_withTerminal_mono (Set.subset_sUnion_of_mem hS) N,
       fun x => P.value_withTerminal_anti (Set.subset_sUnion_of_mem hS) N x⟩⟩
 
-/-- Theorem 3.4: if `inf Γ_{W*}(y)` is attained for every `y ∈ W* ∩ R`, then
+/-- If `inf Γ_{W*}(y)` is attained for every `y ∈ W* ∩ R`, then
 `W* ∩ R = C* ∩ R`, and for every `N ≥ 1`, `P[W*]` and `P[C*]` have the same admissible plans,
 costs and values. -/
 theorem noGain_of_attained (hatt : ∀ y ∈ P.wStar ∩ P.R, InfAttained (P.Gamma P.wStar y)) :
@@ -304,7 +304,7 @@ theorem noGain_of_attained (hatt : ∀ y ∈ P.wStar ∩ P.R, InfAttained (P.Gam
 
 namespace GapExample
 
-/-- Theorem 3.5 (data): the one-point state type `X = {0}` (`Fin 1`), `U = ℝ`, `f ≡ 0`,
+/-- The margin example of Section 5: `X = {0}` (`Fin 1`), `U = ℝ`, `f ≡ 0`,
 `Z = { (0,u) : u > 0 }`, `ℓ(0,u) = u`, `V_f ≡ 0`. The terminal set of the underlying problem is
 irrelevant (only the problems `P[S]` occur); it is `Set.univ`. -/
 def problem : Problem (Fin 1) ℝ where
@@ -316,7 +316,7 @@ def problem : Problem (Fin 1) ℝ where
 
 end GapExample
 
-/-- Theorem 3.5 (gap without attainment): for the problem `GapExample.problem`, `W* = {0}` and
+/-- Gap without attainment: for the problem `GapExample.problem`, `W* = {0}` and
 `C* = ∅`, and for every `N ≥ 1`, `X_N(P[W*]) = {0}` and `X_N(P[C*]) = ∅`. -/
 theorem gapExample :
     GapExample.problem.wStar = {0} ∧ GapExample.problem.cStar = ∅ ∧

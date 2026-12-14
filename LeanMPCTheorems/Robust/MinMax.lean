@@ -7,15 +7,15 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Order
 public import Mathlib.Topology.Order.Basic
 
 /-!
-# Theorems 4.1–4.5: exact condition for robust (min-max) MPC
+# Exact condition for robust (min-max) MPC
 
-* 4.1 `MPC.Robust.rs_iff_sigma`;
-* 4.2 `MPC.Robust.pointwise_imp_sigma`, `MPC.Robust.sigma_iff_pointwise_of_det`,
+* `MPC.Robust.rs_iff_sigma`;
+* `MPC.Robust.pointwise_imp_sigma`, `MPC.Robust.sigma_iff_pointwise_of_det`,
   `MPC.Robust.rs_iff_shiftProp_of_det` (with `P_g` = `MPC.RobustProblem.detProblem`);
-* 4.3 `MPC.Robust.sigma_chain`, `MPC.Robust.rs_succ`;
-* 4.4 `MPC.Robust.closedLoop_exists`, `MPC.Robust.closedLoop_bound`,
+* `MPC.Robust.sigma_chain`, `MPC.Robust.rs_succ`;
+* `MPC.Robust.closedLoop_exists`, `MPC.Robust.closedLoop_bound`,
   `MPC.Robust.closedLoop_converse`;
-* 4.5 `MPC.Robust.sigma_iff_rsf`.
+* `MPC.Robust.sigma_iff_rsf`.
 
 Sequences `x_k`, `π_k ∈ Policy N x_k` are a function `x : ℕ → X` and a dependent function
 `π : ∀ k, Policy N (x k)`; "they start at `x_0` and `π_0`" is the equality
@@ -35,7 +35,7 @@ namespace RobustProblem
 
 variable {X : Type u} {U : Type v} {W : Type w} (P : RobustProblem X U W)
 
-/-- Theorem 4.2: the deterministic problem `P_g = (X, U, g, Z, ℓ, V_f, X_f)`. -/
+/-- The deterministic problem `P_g = (X, U, g, Z, ℓ, V_f, X_f)`. -/
 def detProblem (g : X → U → X) : Problem X U where
   f := g
   Z := P.Z
@@ -43,7 +43,7 @@ def detProblem (g : X → U → X) : Problem X U where
   Vf := P.Vf
   Xf := P.Xf
 
-/-- `RS_{M+1}` with the policy written as `node u σ`, as in D4. -/
+/-- `RS_{M+1}` with the policy written as `node u σ`, as in the definition of `RS_N`. -/
 theorem rs_succ_iff (M : ℕ) :
     P.RS (M + 1) ↔ ∀ (x : X) (u : U) (hu : (x, u) ∈ P.Z)
       (σ : ∀ w, w ∈ P.Wd x u → P.Policy M (P.f x u w)),
@@ -120,7 +120,7 @@ variable {X : Type u} {U : Type v} {W : Type w} (P : RobustProblem X U W)
 
 open RobustProblem
 
-/-- Theorem 4.1: `RS_N ⇔ Σ_N` (`N ≥ 1`). -/
+/-- `RS_N ⇔ Σ_N` (`N ≥ 1`). -/
 theorem rs_iff_sigma (N : ℕ) [NeZero N] : P.RS N ↔ P.SigmaCond N := by
   obtain ⟨M, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (NeZero.ne N)
   constructor
@@ -177,11 +177,11 @@ theorem rs_iff_sigma (N : ℕ) [NeZero N] : P.RS N ↔ P.SigmaCond N := by
       congr 1
       ring
 
-/-- Theorem 4.2: `P_N ⇒ Σ_N`. -/
+/-- `P_N ⇒ Σ_N`. -/
 theorem pointwise_imp_sigma (N : ℕ) [NeZero N] : P.Pointwise N → P.SigmaCond N :=
   fun hP _ _ hu => iSup₂_mono fun _ hw => hP _ (P.mem_Rr hu hw)
 
-/-- Theorem 4.2: if `Succ(x,u) = {g(x,u)}` for all `(x,u) ∈ Z`, then `Σ_N ⇔ P_N`. -/
+/-- If `Succ(x,u) = {g(x,u)}` for all `(x,u) ∈ Z`, then `Σ_N ⇔ P_N`. -/
 theorem sigma_iff_pointwise_of_det (N : ℕ) [NeZero N] (g : X → U → X)
     (hg : ∀ x u, (x, u) ∈ P.Z → P.Succ x u = {g x u}) : P.SigmaCond N ↔ P.Pointwise N := by
   refine ⟨fun hSig y hy => ?_, pointwise_imp_sigma P N⟩
@@ -192,7 +192,7 @@ theorem sigma_iff_pointwise_of_det (N : ℕ) [NeZero N] (g : X → U → X)
   have h := hSig x u hxu
   rwa [P.iSup_of_det g hg hxu (P.value N), P.iSup_of_det g hg hxu (P.value (N - 1))] at h
 
-/-- Theorem 4.2: if `Succ(x,u) = {g(x,u)}` for all `(x,u) ∈ Z`, then `RS_N ⇔ S_N(P_g)`, where
+/-- If `Succ(x,u) = {g(x,u)}` for all `(x,u) ∈ Z`, then `RS_N ⇔ S_N(P_g)`, where
 `P_g = (X, U, g, Z, ℓ, V_f, X_f)`. -/
 theorem rs_iff_shiftProp_of_det (N : ℕ) [NeZero N] (g : X → U → X)
     (hg : ∀ x u, (x, u) ∈ P.Z → P.Succ x u = {g x u}) :
@@ -207,7 +207,7 @@ theorem rs_iff_shiftProp_of_det (N : ℕ) [NeZero N] (g : X → U → X)
   simp only [P.value_det g hg]
   rfl
 
-/-- Theorem 4.3: `Σ_N ⇒ (∀x, V^r_{N+1}(x) ≤ V^r_N(x)) ⇒ Σ_{N+1}`. -/
+/-- `Σ_N ⇒ (∀x, V^r_{N+1}(x) ≤ V^r_N(x)) ⇒ Σ_{N+1}`. -/
 theorem sigma_chain (N : ℕ) [NeZero N] :
     (P.SigmaCond N → ∀ x, P.value (N + 1) x ≤ P.value N x) ∧
       ((∀ x, P.value (N + 1) x ≤ P.value N x) → P.SigmaCond (N + 1)) := by
@@ -216,11 +216,11 @@ theorem sigma_chain (N : ℕ) [NeZero N] :
   rw [Robust.value_succ P (M + 1) x, Robust.value_succ P M x]
   exact iInf₂_mono fun u hu => add_le_add le_rfl (hSig x u hu)
 
-/-- Theorem 4.3: `RS_N ⇒ RS_{N+1}`. -/
+/-- `RS_N ⇒ RS_{N+1}`. -/
 theorem rs_succ (N : ℕ) [NeZero N] : P.RS N → P.RS (N + 1) := fun h =>
   (rs_iff_sigma P (N + 1)).2 ((sigma_chain P N).2 ((sigma_chain P N).1 ((rs_iff_sigma P N).1 h)))
 
-/-- Theorem 4.4(i) (closed loop, existence): assume `RS_N`. For `x_0`, `π_0 ∈ Policy N x_0` with
+/-- Closed loop, existence: assume `RS_N`. For `x_0`, `π_0 ∈ Policy N x_0` with
 `J(π_0) < ⊤`, a disturbance rule `ω` and `ε` with all `ε_k > 0`, there are sequences `x_k` and
 `π_k ∈ Policy N x_k` that start at `x_0` and `π_0` and satisfy, for every `k`,
 `x_{k+1} = f(x_k, u_k, ω_k(x_k,u_k))` and `J(π_{k+1}) ≤ J(π_k) − ℓ(x_k,u_k) + ε_k`, where `u_k` is
@@ -259,7 +259,7 @@ theorem closedLoop_exists (N : ℕ) [NeZero N] (hRS : P.RS N) (x₀ : X) (π₀ 
     congrArg (fun q : Σ y, P.Policy N y => q.2.J) hnext
   exact hJ.le.trans (Classical.choose_spec (step k (seq k) (hfin k)))
 
-/-- Theorem 4.4(ii) (closed loop, bounds): let `ε` have all `ε_k > 0`, and let `x_k` and
+/-- Closed loop, bounds: let `ε` have all `ε_k > 0`, and let `x_k` and
 `π_k ∈ Policy N x_k` be sequences with `J(π_0) < ⊤` such that, for every `k`,
 `x_{k+1} = f(x_k,u_k,w_k)` for some `w_k ∈ W(x_k,u_k)`, and
 `J(π_{k+1}) ≤ J(π_k) − ℓ(x_k,u_k) + ε_k`. Then for all `k` and `K`: `(x_k,u_k) ∈ Z`,
@@ -313,7 +313,7 @@ theorem closedLoop_bound (N : ℕ) [NeZero N] (ε : ℕ → ℝ) (hε : ∀ k, 0
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hS.tendsto_atTop_zero
       (fun k => hσ0 _) fun k => hσ _ _ (π k).firstInput_mem
 
-/-- Theorem 4.4(iii) (closed loop, converse): if `RS_N` fails, there are `x_0`,
+/-- Closed loop, converse: if `RS_N` fails, there are `x_0`,
 `π_0 = node u_0 σ_0 ∈ Policy N x_0` with `J(π_0) < ⊤`, `w_0 ∈ W(x_0,u_0)` and `ε_0 > 0` such that
 no `π_1 ∈ Policy N (f(x_0,u_0,w_0))` satisfies `J(π_1) ≤ J(π_0) − ℓ(x_0,u_0) + ε_0`. Here `u_0` is
 the first input of `π_0`. -/
@@ -327,7 +327,7 @@ theorem closedLoop_converse (N : ℕ) [NeZero N] (h : ¬ P.RS N) :
   by_contra hno
   exact hcon ⟨x₀, π₀, hJ, w₀, hw₀, ε₀, hε₀, hno⟩
 
-/-- Theorem 4.5: if `ℓ ≡ 0` and `V_f ≡ 0`, then `Σ_N ⇔ RSF_N`. -/
+/-- If `ℓ ≡ 0` and `V_f ≡ 0`, then `Σ_N ⇔ RSF_N`. -/
 theorem sigma_iff_rsf (N : ℕ) [NeZero N] (hℓ : ∀ x u, P.ℓ x u = 0) (hVf : ∀ x, P.Vf x = 0) :
     P.SigmaCond N ↔ P.RSF N := by
   have hval : ∀ (M : ℕ) (y : X), y ∈ P.feasible M → P.value M y = 0 := by

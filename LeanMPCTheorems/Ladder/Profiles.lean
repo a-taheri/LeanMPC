@@ -3,11 +3,11 @@ module
 public import LeanMPCTheorems.Ladder.Rungs
 
 /-!
-# Theorem 1.1: the shape of the true-rung set
+# Theorem 1(a): the shape of the set of true rungs
 
-* 1.1(i): `MPC.profile_admissible`, `MPC.trueRungs_eq_ofProfile`;
-* 1.1(ii): `MPC.ofProfile_profileOf`;
-* 1.1(iii): `MPC.profileOf_ofProfile`.
+* `MPC.profile_admissible`, `MPC.trueRungs_eq_ofProfile`;
+* `MPC.ofProfile_profileOf`;
+* `MPC.profileOf_ofProfile`.
 
 Auxiliary: minima in `ℕ∞` written with `⨅` (`MPC.iInf_natCast_le_iff`,
 `MPC.iInf_natCast_eq_top_iff`), `MPC.profile_le_iff` (`β_a ≤ b ⇔ Λ(a,b)`),
@@ -80,11 +80,11 @@ theorem IsAdmissibleProfile.le_sub {β : ℕ → ℕ∞} (hβ : IsAdmissibleProf
       _ ≤ ((n - k : ℕ) : ℕ∞) - 1 := tsub_le_tsub_right ih 1
       _ = ((n - (k + 1) : ℕ) : ℕ∞) := by rw [natCast_sub_one, Nat.sub_sub]
 
-/-! ### Theorem 1.1 -/
+/-! ### Theorem 1(a) -/
 
 variable {X U : Type*} (P : Problem X U)
 
-/-- Theorem 1.1(i): `β(P)` is admissible. -/
+/-- Theorem 1(a): `β(P)` is admissible. -/
 theorem profile_admissible : IsAdmissibleProfile P.profile := by
   intro a ha
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 ha
@@ -94,12 +94,12 @@ theorem profile_admissible : IsAdmissibleProfile P.profile := by
   | zero => exact (P.profile_le_iff (a + 1) 0).2 (rung_shift P (rung_succ_right P hΛ))
   | succ m => exact (P.profile_le_iff (a + 1) m).2 (rung_shift P hΛ)
 
-/-- Theorem 1.1(i): `𝒯(P) = U_{β(P)}`. -/
+/-- Theorem 1(a): `𝒯(P) = U_{β(P)}`. -/
 theorem trueRungs_eq_ofProfile : P.trueRungs = ofProfile P.profile := by
   ext ⟨a, N⟩
   exact and_congr Iff.rfl (P.profile_le_iff a (N - a)).symm
 
-/-- Theorem 1.1(ii): for every up-set `S`, `β^S` is admissible and `U_{β^S} = S`. -/
+/-- Theorem 1(a): for every up-set `S`, `β^S` is admissible and `U_{β^S} = S`. -/
 theorem ofProfile_profileOf (S : Set (ℕ × ℕ)) (hS : IsUpSet S) :
     IsAdmissibleProfile (profileOf S) ∧ ofProfile (profileOf S) = S := by
   obtain ⟨hSΩ, hup⟩ := hS
@@ -125,7 +125,7 @@ theorem ofProfile_profileOf (S : Set (ℕ × ℕ)) (hS : IsUpSet S) :
     · intro h
       exact ⟨hSΩ h, (profileOf_le_iff S a (N - a)).2 ⟨N, h, le_rfl⟩⟩
 
-/-- Theorem 1.1(iii): for every admissible `β`, `U_β` is an up-set and `β^{U_β} = β`. -/
+/-- Theorem 1(a): for every admissible `β`, `U_β` is an up-set and `β^{U_β} = β`. -/
 theorem profileOf_ofProfile (β : ℕ → ℕ∞) (hβ : IsAdmissibleProfile β) :
     IsUpSet (ofProfile β) ∧ profileOf (ofProfile β) = β := by
   constructor
@@ -148,7 +148,7 @@ theorem profileOf_ofProfile (β : ℕ → ℕ∞) (hβ : IsAdmissibleProfile β)
       rw [← hn]
       exact Nat.cast_le.2 (by omega)
 
-/-- By Theorem 1.1, the profile is determined by the true-rung set: `β(P) = β^{𝒯(P)}`. -/
+/-- By Theorem 1(a), the profile is determined by the set of true rungs: `β(P) = β^{𝒯(P)}`. -/
 theorem profile_eq_profileOf_trueRungs : P.profile = profileOf P.trueRungs := by
   rw [trueRungs_eq_ofProfile, (profileOf_ofProfile _ (profile_admissible P)).2]
 

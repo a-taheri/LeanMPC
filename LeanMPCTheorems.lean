@@ -1,9 +1,7 @@
 module
 
 /-
-LeanMPCTheorems: six theorems on model predictive control (MPC).
-Statements: `MPC_Six_Theorems_Statements.md`. Lean declaration of each statement:
-`docs/THEOREM_MAP.md`.
+LeanMPC: model predictive control (MPC) theory in Lean 4.
 
 This file imports every module.
 -/
@@ -14,9 +12,11 @@ public import LeanMPCTheorems.Ladder.Rungs
 public import LeanMPCTheorems.Ladder.Profiles
 public import LeanMPCTheorems.Ladder.Onsets
 public import LeanMPCTheorems.Ladder.Realisation
+public import LeanMPCTheorems.Ladder.Figure1
 public import LeanMPCTheorems.Committed
 public import LeanMPCTheorems.Terminal.Reached
 public import LeanMPCTheorems.Terminal.Example1
+public import LeanMPCTheorems.Terminal.ReachedN
 public import LeanMPCTheorems.Robust.Policies
 public import LeanMPCTheorems.Robust.MinMax
 public import LeanMPCTheorems.Robust.Finite
@@ -27,3 +27,4 @@ public import LeanMPCTheorems.Sampled.System
 public import LeanMPCTheorems.Sampled.Shift
 public import LeanMPCTheorems.Sampled.Rotation
 public import LeanMPCTheorems.Controls
+public import LeanMPCTheorems.EveryHorizon
