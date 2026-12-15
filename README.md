@@ -10,7 +10,6 @@ supervision of the authors. The specification, the agents and the Lean kernel to
 process in which further results of MPC, and of control theory more generally, can be stated,
 proved and checked in the same way.
 
-
 ## Installation
 
 LeanMPC needs only `git` and `elan`, the Lean version manager. Elan installs the Lean version fixed
@@ -38,7 +37,7 @@ Then open a new terminal.
 LeanMPC has 23 modules and builds with Lean 4.36.0 and Mathlib 4.36.0.
 
 ```sh
-git clone https://github.com/AliTaheri2002/LeanMPC.git
+git clone https://github.com/a-taheri/LeanMPC.git
 cd LeanMPC
 lake exe cache get
 lake build
