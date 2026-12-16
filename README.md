@@ -70,3 +70,46 @@ Lean declarations of the results of the paper.
 | Section 5 | `strongFeasible_iff_reach`, `feasible_mono_iff_controlInvariant`, `fourState`, `Controls.C1_2` |
 | Example 1 | `Example1.f_one_notMem`, `Example1.classical_fails`, `Example1.reach_eq`, `Example1.wtc_one`, `Example1.shiftProp_Icc`, `Example1.shift_zero_margin`, `Example1.feasible_one_eq`, `Example1.feasible_two_eq`, `Example1.feasible_one_subset_two`, `Example1.three_quarters` |
 | Section 6 | `terminalLaw_of_wtc_of_attained_needs_maps`, `cl_iff_exists_terminalLaw_needs_maps` |
+
+## Agents
+
+The folder `agents` sets up the four agents of the pipeline with Claude Code in VS Code. The
+manager is the main conversation, and its role is in `CLAUDE.md`. The prover, the reviewer and the
+explainer are subagents, one file each in `.claude/agents`. The manager writes the prompt of each
+milestone for the prover and the reviewer, and the role files fix what each agent may do. The
+reviewer has no tool that changes files, and no agent fixes its model, so all four run on the model
+of the conversation.
+
+To use the agents on your own results, install VS Code with the Lean 4 and Claude Code extensions,
+and copy `CLAUDE.md`, `SPEC.md` and the folder `.claude` from `agents` to the root of a Lean
+project with Mathlib.
+
+With small changes to their prompts, the agents can also be used for problems outside MPC.
+
+![The agent files in a project, with the role of the prover](docs/images/1.png)
+
+Write your definitions and statements in `SPEC.md`, without proofs. The example in `SPEC.md` is
+Theorem 3(a).
+
+![SPEC.md with Theorem 3(a) as example](docs/images/2.png)
+
+Open Claude Code and ask the manager to plan the milestones.
+
+![The first prompt to the manager](docs/images/3.png)
+
+The manager splits the specification into milestones and waits for your approval. For each
+milestone it then calls the prover and the reviewer, runs the build and the audit, and reports to
+you. After the last milestone the explainer writes `docs/PROOFS.md`, a readable account of the
+proofs.
+
+![The plan of the manager](docs/images/4.png)
+
+With the example in `SPEC.md`, the manager called the prover for three milestones, the reviewer
+for two and the explainer once, and the build and the audit passed.
+
+![The agents called in the run](docs/images/5.png)
+
+The explainer wrote `docs/PROOFS.md`, which gives each result with its Lean name and its proof in
+ordinary mathematical language.
+
+![Theorem 3(a) in docs/PROOFS.md](docs/images/6.png)
