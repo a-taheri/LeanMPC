@@ -113,3 +113,7 @@ The explainer wrote `docs/PROOFS.md`, which gives each result with its Lean name
 ordinary mathematical language.
 
 ![Theorem 3(a) in docs/PROOFS.md](docs/images/6.png)
+
+## Contact
+
+For questions, contact Ali Taheri at ataheri@mpi-sws.org.
