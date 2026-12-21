@@ -19,7 +19,7 @@ def auditEndpoints : Array Name := #[
   -- explicit forms of admissibility and cost
   ``MPC.Problem.adm_iff_explicit, ``MPC.Problem.cost_eq_explicit,
   -- splitting
-  ``MPC.Problem.adm_append_iff, ``MPC.Problem.cost_append,
+  ``MPC.Problem.adm_append_iff,
   -- Bellman equation
   ``MPC.Problem.value_succ,
   -- reach sets
@@ -48,66 +48,24 @@ def auditEndpoints : Array Name := #[
   ``MPC.warm_exists, ``MPC.value_bot_lt_of_nonneg, ``MPC.value_bot_lt_of_finite,
   ``MPC.committed_converse,
   -- Theorem 2(e)
-  ``MPC.warmClass_antitone, ``MPC.warmValue_mono, ``MPC.rung_committed_mono,
+  ``MPC.rung_committed_mono,
   ``MPC.rep_one_iff, ``MPC.rep_full_iff,
-  -- reached terminal sets
-  ``MPC.reachedTerminal_eq, ``MPC.cl_imp_wtc, ``MPC.wtc_iff_inter_reach,
-  ``MPC.wtc_iff_cl_inter_reach, ``MPC.gamma_attained_of_finite,
-  -- largest terminal sets
-  ``MPC.wtcFamily_sUnion, ``MPC.clFamily_sUnion, ``MPC.largest_terminal_mono,
-  -- attainment and the gap example
-  ``MPC.noGain_of_attained, ``MPC.gapExample,
   -- the system of Example 1
-  ``MPC.Example1.reach_eq, ``MPC.Example1.feasible_eq, ``MPC.Example1.q_strictMono,
-  ``MPC.Example1.q_tendsto, ``MPC.Example1.iUnion_feasible, ``MPC.Example1.classical,
-  ``MPC.Example1.zero_unique_optimal, ``MPC.Example1.closedLoop,
+  ``MPC.Example1.reach_eq, ``MPC.Example1.feasible_eq,
   -- CL(S) and terminal laws
   ``MPC.cl_iff_exists_terminalLaw,
-  -- robust MPC
-  ``MPC.RobustProblem.Policy.bot_lt_J, ``MPC.Robust.value_succ,
-  -- robust MPC, exact condition
-  ``MPC.Robust.rs_iff_sigma, ``MPC.Robust.pointwise_imp_sigma,
-  ``MPC.Robust.sigma_iff_pointwise_of_det, ``MPC.Robust.rs_iff_shiftProp_of_det,
-  ``MPC.Robust.sigma_chain, ``MPC.Robust.rs_succ,
-  -- robust MPC, closed loop
-  ``MPC.Robust.closedLoop_exists, ``MPC.Robust.closedLoop_bound,
-  ``MPC.Robust.closedLoop_converse, ``MPC.Robust.sigma_iff_rsf,
-  -- finite robust feasibility systems
-  ``MPC.FinRobust.rsf_succ, ``MPC.FinRobust.rsf_iff_eventuallyConst,
-  ``MPC.FinRobust.onset_le_two_pow, ``MPC.Counter.orbit, ``MPC.Counter.onset,
-  ``MPC.FinRobust.cpre_iff_monotone, ``MPC.FinRobust.decision_criterion,
-  -- dual-rail systems
-  ``MPC.DualRail.exists_presentation, ``MPC.DualRail.cpre_enc, ``MPC.DualRail.orbit,
-  ``MPC.DualRail.rsf_iff,
-  -- nominal systems
-  ``MPC.Nominal.Y_succ, ``MPC.Nominal.preR_sUnion, ``MPC.Nominal.rsf_iff,
-  ``MPC.Nominal.onset_le_two_pow, ``MPC.Wielandt.onset,
-  -- sampled-data MPC
-  ``MPC.CT.value_add, ``MPC.CT.reach_add_subset, ``MPC.CT.diag_shift, ``MPC.CT.diag_mono,
-  -- sampled shift property
-  ``MPC.CT.sh_iff, ``MPC.CT.sh_mono, ``MPC.CT.sh_mul, ``MPC.CT.sh_of_terminal,
-  -- the rotation example
-  ``MPC.Rot.sh_nat, ``MPC.Rot.not_sh, ``MPC.Rot.sh_iff,
   -- worked examples
-  ``MPC.Controls.C1_1, ``MPC.Controls.C1_2, ``MPC.Controls.C1_3, ``MPC.Controls.C1_4,
-  ``MPC.Controls.C2_1, ``MPC.Controls.C3_1, ``MPC.Controls.C3_2, ``MPC.Controls.C4_1,
-  ``MPC.Controls.C4_2, ``MPC.Controls.C5_1, ``MPC.Controls.C5_2, ``MPC.Controls.C5_3,
-  ``MPC.Controls.C6_1,
-  -- reached terminal sets at every horizon `N`
-  ``MPC.wtcSetN_iff_wtc, ``MPC.wtcSetN_one, ``MPC.wStarN_one, ``MPC.cl_imp_wtcN,
-  ``MPC.wtcN_iff_inter_reachN, ``MPC.wtcN_iff_cl_inter_reachN, ``MPC.wtcSetN_mono,
-  ``MPC.wStarN_mono, ``MPC.wtcFamilyN_sUnion, ``MPC.cStar_subset_wStarN,
-  ``MPC.largest_terminal_monoN, ``MPC.noGainN_of_attained, ``MPC.shiftProp_of_wtcSetN,
-  ``MPC.gapExampleN,
+  ``MPC.Controls.C1_2,
+  ``MPC.Controls.C2_1, ``MPC.Controls.C3_2,
   -- Theorem 3 and Section 5
   ``MPC.shiftProp_iff_value_le, ``MPC.value_succ_le_of_value_le,
   ``MPC.value_succ_le_of_shiftProp, ``MPC.value_one_le_iff_wtc,
   ``MPC.wtc_one_iff_forall_shiftProp, ``MPC.value_mono_of_terminalLaw,
   ``MPC.value_le_Vf_of_terminalLaw, ``MPC.strongFeasible_iff_reach,
-  ``MPC.feasible_mono_iff_controlInvariant, ``MPC.fourState, ``MPC.marginExample,
+  ``MPC.feasible_mono_iff_controlInvariant, ``MPC.fourState,
   -- Example 1
   ``MPC.Example1.f_one_notMem, ``MPC.Example1.classical_fails, ``MPC.Example1.wtc_one,
-  ``MPC.Example1.wtc_ge_one, ``MPC.Example1.wtcSetN_Icc, ``MPC.Example1.shiftProp_Icc,
+  ``MPC.Example1.shiftProp_Icc,
   ``MPC.Example1.shift_zero_margin, ``MPC.Example1.feasible_one_eq,
   ``MPC.Example1.feasible_two_eq, ``MPC.Example1.feasible_one_subset_two,
   ``MPC.Example1.three_quarters,
@@ -122,7 +80,7 @@ def auditSupport : Array Name := #[
   ``MPC.Problem.R, ``MPC.Problem.prefixState,
   -- prefix states
   ``MPC.Problem.prefixState_zero, ``MPC.Problem.prefixState_succ_of_lt,
-  ``MPC.Problem.mem_feasible_iff, ``MPC.Problem.feasibilityOnly_eq_self,
+  ``MPC.Problem.mem_feasible_iff,
   -- splitting, auxiliary lemmas
   ``MPC.Problem.Pre, ``MPC.Problem.prefixCost, ``MPC.Problem.cost_append_eq,
   ``MPC.ereal_coe_add_iInf, ``MPC.Problem.finalState_eq_prefixState,
@@ -131,55 +89,28 @@ def auditSupport : Array Name := #[
   ``MPC.Problem.TerminalLawAt, ``MPC.Problem.TerminalLaw, ``MPC.Problem.ShiftProp,
   ``MPC.Problem.WTC, ``MPC.Problem.IsFeasibilityOnly, ``MPC.Problem.feasibilityOnly,
   ``MPC.Problem.StrongFeasible, ``MPC.Digraph.problem, ``MPC.Problem.shiftedPlan,
-  ``MPC.Problem.IsClosedLoop,
   -- lemmas on special classes and closed loops
-  ``MPC.Problem.strongFeasible_iff, ``MPC.Digraph.adm_iff_walk,
+  ``MPC.Digraph.adm_iff_walk,
   ``MPC.Problem.shiftedPlan_mem_admSet_iff, ``MPC.Problem.cost_shiftedPlan,
-  ``MPC.Problem.shiftedPlan_of_terminalLawAt, ``MPC.neZero_iff_one_le,
+  ``MPC.Problem.shiftedPlan_of_terminalLawAt,
   -- horizon conditions, profiles, onsets
   ``MPC.Problem.Rung, ``MPC.Omega, ``MPC.Problem.trueRungs, ``MPC.IsUpSet,
   ``MPC.principalUpSet, ``MPC.Problem.profile, ``MPC.IsAdmissibleProfile, ``MPC.ofProfile,
-  ``MPC.profileOf, ``MPC.rhoOf, ``MPC.Problem.onsetS, ``MPC.Problem.onsetT,
-  -- the notation ρ
-  ``MPC.rhoOf_eq_neg_one_iff, ``MPC.rhoOf_add_one, ``MPC.rhoOf_injective,
+  ``MPC.profileOf, ``MPC.Problem.onsetS, ``MPC.Problem.onsetT,
   -- attained infima, and the counterexample for Lemma 1(c) without `Nonempty (X → U)`
   ``MPC.InfAttained, ``MPC.infAttained_iff, ``MPC.infAttained_of_finite,
   ``MPC.attained_of_wtc_of_finite,
   ``MPC.terminalLaw_of_wtc_of_attained_needs_maps,
   -- committed inputs and the warm-class decomposition
   ``MPC.Problem.Rep, ``MPC.Problem.warmClass, ``MPC.Problem.warmValue,
-  ``MPC.Problem.IsWarmSeq, ``MPC.Problem.mem_warmClass_iff_of_le, ``MPC.Problem.rep_iff_of_le,
+  ``MPC.Problem.IsWarmSeq,
   ``MPC.Problem.rep_iff_warmValue_le, ``MPC.Problem.warmClass_append,
   ``MPC.Problem.warmValue_append,
   -- reached terminal sets, and the counterexample without `Nonempty (X → U)`
-  ``MPC.Problem.withTerminal, ``MPC.Problem.Gamma, ``MPC.Problem.WTCSet, ``MPC.Problem.CL,
-  ``MPC.Problem.wtcFamily, ``MPC.Problem.clFamily, ``MPC.Problem.wStar, ``MPC.Problem.cStar,
-  ``MPC.GapExample.problem, ``MPC.cl_iff_exists_terminalLaw_needs_maps,
-  -- robust MPC, definitions
-  ``MPC.RobustProblem, ``MPC.RobustProblem.Policy, ``MPC.RobustProblem.Policy.J,
-  ``MPC.RobustProblem.Policy.firstInput, ``MPC.RobustProblem.value, ``MPC.RobustProblem.feasible,
-  ``MPC.RobustProblem.Succ, ``MPC.RobustProblem.Rr, ``MPC.RobustProblem.RS,
-  ``MPC.RobustProblem.SigmaCond, ``MPC.RobustProblem.Pointwise, ``MPC.RobustProblem.RSF,
-  ``MPC.RobustProblem.IsDisturbanceRule, ``MPC.RobustProblem.detProblem,
-  -- defining equations of `J` and of the first input
-  ``MPC.RobustProblem.Policy.J_leaf, ``MPC.RobustProblem.Policy.J_node,
-  ``MPC.RobustProblem.Policy.firstInput_node,
-  -- the form "π = node u σ" and basic lemmas
-  ``MPC.RobustProblem.rs_succ_iff, ``MPC.RobustProblem.Policy.exists_eq_node,
-  ``MPC.RobustProblem.Policy.firstInput_mem, ``MPC.RobustProblem.Policy.J_nonneg,
-  ``MPC.RobustProblem.Policy.J_eq_zero, ``MPC.RobustProblem.exists_family_lt,
-  ``MPC.RobustProblem.value_zero_of_mem, ``MPC.RobustProblem.value_zero_of_notMem,
-  ``MPC.RobustProblem.value_eq_top_of_notMem, ``MPC.RobustProblem.value_det,
-  ``MPC.RobustProblem.Rr_det, ``MPC.RobustProblem.iSup_of_det,
-  ``MPC.ereal_le_of_forall_real_gt, ``MPC.ereal_le_coe_add_of_forall_gt,
-  ``MPC.ereal_coe_sub_add, ``MPC.ereal_sub_add_le_sub_add,
-  -- systems and value tables of `Controls.C4_1` and `Controls.C4_2`
-  ``MPC.Controls.ER, ``MPC.Controls.ER2, ``MPC.Controls.ERState, ``MPC.Controls.ER2State,
-  ``MPC.Controls.value_succ_unit_bool,
-  ``MPC.Controls.ER_value_zero, ``MPC.Controls.ER_value_one, ``MPC.Controls.ER_value_two,
-  ``MPC.Controls.ER_sigma_one,
+  ``MPC.Problem.withTerminal, ``MPC.Problem.CL,
+  ``MPC.cl_iff_exists_terminalLaw_needs_maps,
   -- Theorem 1(a): profiles as minima and the profile of a principal up-set
-  ``MPC.Problem.profile_le_iff, ``MPC.Problem.profile_eq_top_iff, ``MPC.profileOf_le_iff,
+  ``MPC.Problem.profile_le_iff, ``MPC.profileOf_le_iff,
   ``MPC.profileOf_eq_top_iff, ``MPC.IsAdmissibleProfile.le_sub,
   ``MPC.profile_eq_profileOf_trueRungs, ``MPC.profileOf_principalUpSet,
   -- Theorem 1(d): onsets as minima, monotonicity, feasibility-only problems
@@ -193,13 +124,10 @@ def auditSupport : Array Name := #[
   ``MPC.Digraph.iterR, ``MPC.Digraph.feasible_eq_iterF, ``MPC.Digraph.reach_eq_iterR,
   ``MPC.Digraph.rung_iff_finset, ``MPC.Digraph.rung_iff_le_add,
   -- Theorem 1(e): the system E1
-  ``MPC.exists_forall_eq_iff_nonempty_unique,
   ``MPC.E1.State, ``MPC.E1.edges, ``MPC.E1.E, ``MPC.E1.problem, ``MPC.E1.rung_iff,
   -- systems of `Controls.C1_2`–`Controls.C1_4`
   ``MPC.Controls.C12.problem, ``MPC.Controls.C12.E, ``MPC.Controls.C12.edges,
-  ``MPC.Controls.C12.rung_iff, ``MPC.Controls.C13.problem, ``MPC.Controls.C13.E,
-  ``MPC.Controls.C13.edges, ``MPC.Controls.C13.not_rung, ``MPC.Controls.C14.problem,
-  ``MPC.Controls.C14.E, ``MPC.Controls.C14.edges, ``MPC.Controls.C14.rung_iff,
+  ``MPC.Controls.C12.rung_iff,
   ``MPC.Controls.profile_onsets_of_principal,
   -- Theorem 1(b)–(d): disjoint unions, the path gadget, the 2-cycle
   ``MPC.trueRungs_eq_ofProfile_of, ``MPC.exists_digraph_rung_iff,
@@ -212,37 +140,9 @@ def auditSupport : Array Name := #[
   ``MPC.Digraph.Gadget.rung_iff, ``MPC.Digraph.Cycle.E, ``MPC.Digraph.Cycle.T,
   ``MPC.Digraph.Cycle.mem_feasible, ``MPC.Digraph.Cycle.not_rung,
   -- the system of Example 1, `q_N`, `q_∞`, `p_N` and auxiliary lemmas
-  ``MPC.Example1.problem, ``MPC.Example1.q, ``MPC.Example1.qInf, ``MPC.Example1.pPlan,
-  ``MPC.Example1.q_one, ``MPC.Example1.q_succ, ``MPC.Example1.q_lt_succ, ``MPC.Example1.q_le_two,
-  ``MPC.Example1.q_lt_qInf, ``MPC.Example1.qInf_pos, ``MPC.Example1.qInf_fixed,
-  ``MPC.Example1.fixed_unique, ``MPC.Example1.mem_feasible_iff_sq, ``MPC.Example1.cost_eq_sum,
-  ``MPC.Example1.adm_seq, ``MPC.Example1.shiftedPlan_pPlan,
-  -- finite robust feasibility systems, auxiliary lemmas
-  ``MPC.FinRobust, ``MPC.FinRobust.cpre, ``MPC.FinRobust.feas, ``MPC.FinRobust.RSF,
-  ``MPC.FinRobust.onset, ``MPC.FinRobust.IsNominal, ``MPC.FinRobust.R, ``MPC.FinRobust.Y,
-  ``MPC.FinRobust.preR, ``MPC.exists_iterate_eq_iterate_succ, ``MPC.FinRobust.feas_zero,
-  ``MPC.FinRobust.feas_succ, ``MPC.FinRobust.cpre_mono, ``MPC.FinRobust.cpre_empty,
-  ``MPC.FinRobust.mem_R, ``MPC.FinRobust.onset_le, ``MPC.FinRobust.le_onset,
-  ``MPC.FinRobust.rsf_of_subset, ``MPC.FinRobust.feas_subset_succ_of_rsf,
-  ``MPC.FinRobust.feas_stable, ``MPC.FinRobust.eventuallyConst_of_rsf,
-  ``MPC.Counter.enc, ``MPC.Counter.succSets, ``MPC.Counter.system, ``MPC.Counter.testBit_succ_eq,
-  ``MPC.Counter.mem_enc, ``MPC.Counter.all_ones_iff, ``MPC.Counter.cpre_enc,
-  ``MPC.DualRail.Term, ``MPC.DualRail.Sat, ``MPC.DualRail.Presentation, ``MPC.DualRail.minterm,
-  ``MPC.DualRail.rails, ``MPC.DualRail.enc, ``MPC.DualRail.system, ``MPC.DualRail.mem_enc,
-  ``MPC.DualRail.rails_subset_enc, ``MPC.DualRail.enc_injective, ``MPC.DualRail.sat_minterm,
-  ``MPC.Wielandt.system, ``MPC.Wielandt.mem_semigroup_of_ge, ``MPC.Wielandt.not_mem_semigroup,
-  ``MPC.Wielandt.mem_feas, ``MPC.Wielandt.not_rsf, ``MPC.Controls.C53.system,
-  -- sampled-data MPC, auxiliary lemmas
-  ``MPC.CTSystem, ``MPC.CTSystem.admSet, ``MPC.CTSystem.J, ``MPC.CTSystem.value,
-  ``MPC.CTSystem.reach, ``MPC.CTSystem.SH, ``MPC.CTSystem.Diag, ``MPC.CTSystem.value_le_J,
-  ``MPC.CTSystem.J_app, ``MPC.CTSystem.app_mem_admSet, ``MPC.CTSystem.exists_split,
-  ``MPC.CTSystem.value_le_value_of, ``MPC.CTSystem.value_eq_top, ``MPC.CT.reach_anti,
-  ``MPC.Rot.Signal, ``MPC.Rot.app, ``MPC.Rot.e, ``MPC.Rot.flow, ``MPC.Rot.sector, ``MPC.Rot.Cost,
-  ``MPC.Rot.cost, ``MPC.Rot.system, ``MPC.Rot.Tc, ``MPC.Rot.D, ``MPC.Rot.app_u,
-  ``MPC.Rot.integral_app, ``MPC.Rot.integral_sq_app, ``MPC.Rot.Signal.abs_integral_le,
-  ``MPC.Rot.e_add, ``MPC.Rot.e_int, ``MPC.Rot.e_eq_e, ``MPC.Rot.polar, ``MPC.Rot.mem_sector_of,
-  ``MPC.Rot.mem_sector_unit, ``MPC.Rot.exists_signal, ``MPC.Rot.exists_zero_signal,
-  ``MPC.Rot.reach_univ, ``MPC.Rot.mem_D_iff,
+  ``MPC.Example1.problem, ``MPC.Example1.q,
+  ``MPC.Example1.q_one, ``MPC.Example1.q_succ,
+  ``MPC.Example1.mem_feasible_iff_sq,
   -- further auxiliary lemmas
   ``MPC.Problem.finalState_append, ``MPC.Problem.pre_append_iff, ``MPC.Problem.prefixCost_append,
   ``MPC.Problem.prefixState_snoc, ``MPC.Problem.finalState_snoc, ``MPC.Problem.pre_snoc_iff,
@@ -255,13 +155,9 @@ def auditSupport : Array Name := #[
   ``MPC.rung_shift_iter, ``MPC.rung_one_iff_shiftProp, ``MPC.rung_zero_iff_wtc',
   ``MPC.warmPlan, ``MPC.Problem.warmValue_le_iff, ``MPC.exists_warm_step,
   ``MPC.Problem.warmSeqOf, ``MPC.Problem.mem_admSet_withTerminal,
-  ``MPC.Problem.value_withTerminal_anti, ``MPC.Problem.admSet_withTerminal_inter,
-  ``MPC.Problem.gamma_inter_reach, ``MPC.Problem.reach_withTerminal, ``MPC.DualRail.succSets,
-  -- claims inside definitions
-  ``MPC.Problem.shiftedPlan_castSucc, ``MPC.Problem.shiftedPlan_last,
+  ``MPC.Problem.reach_withTerminal,
   -- every horizon, Example 1 and Fig. 1
-  ``MPC.Problem.WTCSetN, ``MPC.Problem.wtcFamilyN, ``MPC.Problem.wStarN,
-  ``MPC.Problem.gamma_inter_reachN, ``MPC.Problem.reach_feasibilityOnly,
+  ``MPC.Problem.reach_feasibilityOnly,
   ``MPC.Problem.admSet_feasibilityOnly, ``MPC.Problem.feasible_feasibilityOnly,
   ``MPC.Example1.sqrt_half, ``MPC.Example1.q_two, ``MPC.Fig1.upSet, ``MPC.Fig1.upSet_isUpSet]
 

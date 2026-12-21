@@ -217,7 +217,7 @@ theorem rung_iff (a b : ℕ) :
   Problem.rung_iff_of_isFeasibilityOnly _ (problem_isFeasibilityOnly E T) a b
 
 /-- Theorem 1(d): for finite digraph problems and `N ∈ ℕ`, `WTC_N` holds iff some `κ_f`
-satisfies (3)–(5) on `X_f ∩ R_N`. -/
+satisfies (3) on `X_f ∩ R_N`. -/
 theorem wtc_iff_terminalLaw (N : ℕ) :
     (problem V E T).WTC N ↔
       ∃ κf : V → V, (problem V E T).TerminalLaw κf ((problem V E T).Xf ∩ (problem V E T).reach N) :=
@@ -423,7 +423,7 @@ theorem onsets : problem.onsetS = 2 ∧ problem.onsetT = ⊤ := by
   rw [Problem.mem_trueRungs, rung_iff] at h'
   exact absurd h'.2 (by simp)
 
-/-- Theorem 1(e): for every `N ≥ 1`, `z ∈ X_f ∩ R_N`, and no `κ_f` satisfies (3) and (4)
+/-- Theorem 1(e): for every `N ≥ 1`, `z ∈ X_f ∩ R_N`, and no `κ_f` satisfies (3a) and (3b)
 at `z`. -/
 theorem no_terminalLaw :
     ∀ N : ℕ, 1 ≤ N → z ∈ problem.Xf ∩ problem.reach N ∧
@@ -449,11 +449,6 @@ theorem feasibleSets :
     cases s <;> simp
 
 end E1
-
-/-- "`X` has exactly one element", as used in Theorem 1(e), is `Nonempty (Unique X)`. -/
-theorem exists_forall_eq_iff_nonempty_unique {X : Type*} :
-    (∃ x₀ : X, ∀ x : X, x = x₀) ↔ Nonempty (Unique X) :=
-  ⟨fun ⟨x₀, h⟩ => ⟨⟨⟨x₀⟩, h⟩⟩, fun ⟨u⟩ => ⟨default, u.uniq⟩⟩
 
 /-- Theorem 1(e): every problem whose state type has exactly one element has
 `N_S ∈ {1, ∞}`. -/

@@ -1,6 +1,7 @@
 module
 
-public import LeanMPCTheorems.Terminal.ReachedN
+public import LeanMPCTheorems.Terminal.Reached
+public import LeanMPCTheorems.Ladder.Onsets
 public import LeanMPCTheorems.Terminal.Example1
 public import LeanMPCTheorems.Controls
 
@@ -18,16 +19,14 @@ Theorem 3, the examples of Section 5, and Example 1.
   `MPC.wtc_one_iff_forall_shiftProp` (`WTC_1` iff `S_N` for every `N ≥ 1`),
   `MPC.value_mono_of_terminalLaw` and `MPC.value_le_Vf_of_terminalLaw` (a terminal law on `X_f`
   gives `V_{N+1} ≤ V_N` on `X` and `V_N ≤ V_f` on `X_f` for every `N`).
-* The margin example `MPC.marginExample`: `WTC_1` and `S_N` for every `N ≥ 1`, but no terminal
-  law at `0`.
 * Strong feasibility: `MPC.strongFeasible_iff_reach` (strong feasibility at `N` iff
   `R ∩ X_{N−1} ⊆ X_N`) and `MPC.feasible_mono_iff_controlInvariant` (`X_N ⊆ X_{N+1}` for every
   `N` iff `X_f` is control invariant). The four-state system `MPC.fourState`: `S_2` holds, `S_1`
   fails and `V_2 ≤ V_1` fails on `X`.
 * Example 1 with `X_f = [0,1]` (namespace `MPC.Example1`): the classical conditions fail
-  (`f_one_notMem`, `classical_fails`); `WTC_N` holds for every `N ≥ 1` (`wtc_one`, `wtc_ge_one`,
-  `wtcSetN_Icc`); the shift property holds at every horizon (`shiftProp_Icc`), with zero margin
-  for `v = (u_1, …, u_{N−1}, 0)` (`shift_zero_margin`); `X_1 = [−1/2, 1/2]`,
+  (`f_one_notMem`, `classical_fails`); `WTC_1` holds (`wtc_one`); the shift property holds at
+  every horizon (`shiftProp_Icc`), with zero margin for `v = (u_1, …, u_{N−1}, 0)`
+  (`shift_zero_margin`); `X_1 = [−1/2, 1/2]`,
   `X_2 = [−√(1/4 + 1/√2), √(1/4 + 1/√2)]`, `X_1 ⊆ X_2` (`feasible_one_eq`, `feasible_two_eq`,
   `feasible_one_subset_two`); and `3/4 ∈ X_2 \ X_1` with the plan `(1/4, (25/256)²)`
   (`three_quarters`).
@@ -104,7 +103,7 @@ theorem wtc_one_iff_forall_shiftProp : P.WTC 1 ↔ ∀ M : ℕ, P.ShiftProp (M +
   · intro h
     exact (rung_zero_iff_wtc' P 1).1 ((rung_one_iff_shiftProp P 0).2 (h 0))
 
-/-- Theorem 3(c): if some `κ_f` satisfies (3)–(5) on `X_f` (the classical terminal conditions), then
+/-- Theorem 3(c): if some `κ_f` satisfies (3) on `X_f` (the classical terminal conditions), then
 `V_{N+1}(x) ≤ V_N(x)` for every `N ∈ ℕ` and every `x ∈ X`. -/
 theorem value_mono_of_terminalLaw {κf : X → U} (hκ : P.TerminalLaw κf P.Xf) (N : ℕ) (x : X) :
     P.value (N + 1) x ≤ P.value N x := by
@@ -115,7 +114,7 @@ theorem value_mono_of_terminalLaw {κf : X → U} (hκ : P.TerminalLaw κf P.Xf)
       ⟨Nat.zero_le N, Nat.zero_le N⟩
   exact (rung_diag_iff P N).1 hNN x
 
-/-- Theorem 3(c): if some `κ_f` satisfies (3)–(5) on `X_f`, then `V_N(x) ≤ V_f(x)` for every `N ∈ ℕ`
+/-- Theorem 3(c): if some `κ_f` satisfies (3) on `X_f`, then `V_N(x) ≤ V_f(x)` for every `N ∈ ℕ`
 and every `x ∈ X_f`. -/
 theorem value_le_Vf_of_terminalLaw {κf : X → U} (hκ : P.TerminalLaw κf P.Xf) (N : ℕ) {x : X}
     (hx : x ∈ P.Xf) : P.value N x ≤ P.Vf x := by
@@ -169,24 +168,6 @@ theorem fourState :
   · have h' := (Controls.C12.rung_iff 1 0).1 (fun s _ => h s)
     omega
 
-/-- The margin example: `X = {0}` (`Fin 1`), `U = ℝ`, `f ≡ 0`, `Z = {(0,u) : u > 0}`,
-`ℓ(0,u) = u`, `V_f = 0`, `X_f = X` (`GapExample.problem`). The weak terminal condition `WTC_1`
-holds (with `v = δ/2`), hence the shift property holds at every horizon `N ≥ 1`; but no `κ_f`
-satisfies (3) and (5) at `0`, since they require `0 < κ_f(0) ≤ 0`. -/
-theorem marginExample :
-    GapExample.problem.WTC 1 ∧ (∀ M : ℕ, GapExample.problem.ShiftProp (M + 1)) ∧
-      ∀ κf : Fin 1 → ℝ, ¬ GapExample.problem.TerminalLawAt κf 0 := by
-  have hW : GapExample.problem.WTC 1 := by
-    intro y _ δ hδ
-    refine ⟨δ / 2, ⟨Subsingleton.elim _ _, half_pos hδ⟩, Set.mem_univ _, ?_⟩
-    show δ / 2 + 0 ≤ 0 + δ
-    linarith
-  refine ⟨hW, (wtc_one_iff_forall_shiftProp _).1 hW, fun κf h => ?_⟩
-  obtain ⟨⟨-, hpos⟩, -, hle⟩ := h
-  have hpos' : 0 < κf 0 := hpos
-  have hle' : κf 0 + 0 ≤ 0 := hle
-  linarith
-
 namespace Example1
 
 open Set
@@ -205,7 +186,7 @@ theorem f_one_notMem (v : ℝ) (hv : (1, v) ∈ (problem.withTerminal (Icc 0 1))
   have h0 : 0 ≤ (problem.withTerminal (Icc 0 1)).f 1 v := hmem.1
   linarith
 
-/-- Example 1: no `κ_f` satisfies (3)–(5) on `X_f = [0,1]` (the classical terminal conditions fail
+/-- Example 1: no `κ_f` satisfies (3) on `X_f = [0,1]` (the classical terminal conditions fail
 on `X_f`). -/
 theorem classical_fails :
     ¬ ∃ κf : ℝ → ℝ, (problem.withTerminal (Icc 0 1)).TerminalLaw κf (Icc 0 1) := by
@@ -232,15 +213,6 @@ theorem wtc_one : (problem.withTerminal (Icc 0 1)).WTC 1 := by
   · show (0 : ℝ) ^ 2 + 0 ≤ 0 + δ
     have h0 : (0 : ℝ) ^ 2 + 0 = 0 := by norm_num
     linarith
-
-/-- Example 1: `WTC_N` holds for `X_f = [0,1]` and every `N ≥ 1`. -/
-theorem wtc_ge_one (N : ℕ) (hN : 1 ≤ N) : (problem.withTerminal (Icc 0 1)).WTC N :=
-  wtc_mono _ hN wtc_one
-
-/-- Example 1: the condition `WTC_N([0,1])` of `Terminal/ReachedN.lean` holds for every `N ≥ 1`
-(`N = 1` is `WTC([0,1])`, `MPC.wtcSetN_one`). -/
-theorem wtcSetN_Icc (N : ℕ) (hN : 1 ≤ N) : problem.WTCSetN N (Icc 0 1) :=
-  (wtcSetN_iff_wtc problem N (Icc 0 1)).2 (wtc_ge_one N hN)
 
 /-- Example 1: for `X_f = [0,1]`, the shift property holds at every horizon `N = M + 1 ≥ 1`. -/
 theorem shiftProp_Icc (M : ℕ) : (problem.withTerminal (Icc 0 1)).ShiftProp (M + 1) :=

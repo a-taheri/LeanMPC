@@ -14,15 +14,14 @@ public import Mathlib.Topology.Order.Basic
 * Theorem 2(a) `MPC.committed_iff`; (b) `MPC.warm_descent`, `MPC.warm_summable`;
   (c) `MPC.warm_exists` (with `MPC.value_bot_lt_of_nonneg`, `MPC.value_bot_lt_of_finite`);
   (d) `MPC.committed_converse`; (e) `MPC.rung_committed_mono`, `MPC.rep_one_iff`,
-  `MPC.rep_full_iff`. Also `MPC.warmClass_antitone` and `MPC.warmValue_mono`.
+  `MPC.rep_full_iff`.
 
 Horizons are written `b + a`, so that a plan splits as `Fin.append p q`
 with `p : Fin b → U` (the first `b` inputs) and `q : Fin a → U`.
 
 The index condition "∀ i, i + 1 < b ⇒ v_i = u_{i+1}" is stated for plans of length `N` as
 `∀ i (hib : i + 1 < b) (hiN : i + 1 < N), v_i = u_{i+1}`: the guard `i + 1 < N` only makes `u_{i+1}`
-well-typed and is implied by `i + 1 < b` whenever `b ≤ N` (always the case here), see
-`MPC.Problem.rep_iff_of_le` (for `Rep`) and `MPC.Problem.mem_warmClass_iff_of_le` (for `W_b`).
+well-typed and is implied by `i + 1 < b` whenever `b ≤ N` (always the case here).
 -/
 
 @[expose] public section
@@ -103,24 +102,6 @@ def IsWarmSeq (N b : ℕ) [NeZero N] (ε : ℕ → ℝ) (x : ℕ → X) (p : ℕ
   (∀ k, 0 < ε k) ∧ p 0 ∈ P.admSet N (x 0) ∧
     ∀ k, x (k + 1) = P.f (x k) (p k 0) ∧ p (k + 1) ∈ P.warmClass N b (x k) (p k) ∧
       (P.cost N (x (k + 1)) (p (k + 1)) : EReal) ≤ P.warmValue N b (x k) (p k) + ε k
-
-/-- The guard `i + 1 < N` in the index condition is redundant when `b ≤ N`: this is the index
-condition of Section 4 verbatim. -/
-theorem mem_warmClass_iff_of_le {N b : ℕ} [NeZero N] (hbN : b ≤ N) (x : X) (p q : Fin N → U) :
-    q ∈ P.warmClass N b x p ↔ q ∈ P.admSet N (P.f x (p 0)) ∧
-      ∀ (i : ℕ) (hib : i + 1 < b), q ⟨i, by omega⟩ = p ⟨i + 1, by omega⟩ :=
-  and_congr Iff.rfl ⟨fun h i hib => h i hib (by omega), fun h i hib _ => h i hib⟩
-
-/-- The guard `i + 1 < N` in the index condition of `Rep` is redundant when `b ≤ N`: the
-right-hand side is the condition of Theorem 2(a) verbatim. -/
-theorem rep_iff_of_le {N b : ℕ} [NeZero N] (hbN : b ≤ N) :
-    P.Rep N b ↔ ∀ x : X, ∀ u ∈ P.admSet N x, ∀ δ : ℝ, 0 < δ →
-      ∃ v ∈ P.admSet N (P.f x (u 0)),
-        (∀ (i : ℕ) (hib : i + 1 < b), v ⟨i, by omega⟩ = u ⟨i + 1, by omega⟩) ∧
-          P.cost N (P.f x (u 0)) v ≤ P.cost N x u - P.ℓ x (u 0) + δ := by
-  refine forall_congr' fun x => forall₂_congr fun u _ => forall₂_congr fun δ _ => ?_
-  refine exists_congr fun v => and_congr_right fun _ => and_congr_left fun _ => ?_
-  exact ⟨fun h i hib => h i hib (by omega), fun h i hib _ => h i hib⟩
 
 /-- `Rep_b(N)` says that `B_b(x,u) ≤ J_N(x,u) − ℓ(x,u_0)` for all admissible `u`. -/
 theorem rep_iff_warmValue_le (N b : ℕ) [NeZero N] :
@@ -390,22 +371,6 @@ theorem committed_converse (a b : ℕ) [NeZero b] (h : ¬ P.Rung a b) :
     have h2 := P.cost_warmPlan x p w
     rw [ge_iff_le]
     linarith
-
-/-- Warm classes shrink as `b` grows: for `1 ≤ b′ ≤ b ≤ N`,
-`W_b(x,p) ⊆ W_{b′}(x,p)`. (`N ≥ 1`, needed to form `p_0`, follows from the hypotheses.) -/
-theorem warmClass_antitone {N b b' : ℕ} (hb' : 1 ≤ b') (hbb' : b' ≤ b) (hbN : b ≤ N) (x : X)
-    (p : Fin N → U) :
-    haveI : NeZero N := ⟨by omega⟩
-    P.warmClass N b x p ⊆ P.warmClass N b' x p := by
-  intro q hq
-  exact ⟨hq.1, fun i hib hiN => hq.2 i (by omega) hiN⟩
-
-/-- For `1 ≤ b′ ≤ b ≤ N`, `B_{b′}(x,p) ≤ B_b(x,p)`. -/
-theorem warmValue_mono {N b b' : ℕ} (hb' : 1 ≤ b') (hbb' : b' ≤ b) (hbN : b ≤ N) (x : X)
-    (p : Fin N → U) :
-    haveI : NeZero N := ⟨by omega⟩
-    P.warmValue N b' x p ≤ P.warmValue N b x p :=
-  biInf_mono fun _ hq => warmClass_antitone P hb' hbb' hbN x p hq
 
 /-- Theorem 2(e): for `1 ≤ b′ ≤ b ≤ N`, `Λ(N−b,b) ⇒ Λ(N−b′,b′)`. -/
 theorem rung_committed_mono {N b b' : ℕ} (_hb' : 1 ≤ b') (hbb' : b' ≤ b) (hbN : b ≤ N) :

@@ -55,9 +55,6 @@ theorem profile_le_iff (a b : ℕ) : P.profile a ≤ b ↔ P.Rung a b :=
   (iInf_natCast_le_iff (p := P.Rung a) (f := id)).trans
     ⟨fun ⟨_, hb', hle⟩ => rung_mono_right P hb' hle, fun h => ⟨b, h, le_rfl⟩⟩
 
-theorem profile_eq_top_iff (a : ℕ) : P.profile a = ⊤ ↔ ∀ b, ¬ P.Rung a b :=
-  iInf_natCast_eq_top_iff (f := id)
-
 end Problem
 
 theorem profileOf_le_iff (S : Set (ℕ × ℕ)) (a n : ℕ) :

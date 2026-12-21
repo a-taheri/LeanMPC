@@ -12,7 +12,7 @@ A rung is a horizon condition `Λ(a,b)` (Definition 2), and the true rungs form 
 * Definition 2: `MPC.Problem.Rung` (Λ), `MPC.Omega` (Ω), `MPC.Problem.trueRungs` (𝒯), `MPC.IsUpSet`,
   `MPC.principalUpSet` (↑p).
 * Profiles (Section 3): `MPC.Problem.profile` (β(P)), `MPC.IsAdmissibleProfile`,
-  `MPC.ofProfile` (U_β), `MPC.profileOf` (β^U), `MPC.rhoOf` (the notation ρ = β − 1).
+  `MPC.ofProfile` (U_β), `MPC.profileOf` (β^U).
 * Onsets (Section 3): `MPC.Problem.onsetS` (N_S), `MPC.Problem.onsetT` (N_T).
 * Lemma 1: `MPC.rung_succ_right`, `MPC.rung_shift`, `MPC.trueRungs_isUpSet`,
   `MPC.rung_iff_shiftProp`, `MPC.rung_zero_iff_wtc`, `MPC.rung_diag_iff`,
@@ -124,55 +124,6 @@ def ofProfile (β : ℕ → ℕ∞) : Set (ℕ × ℕ) :=
 /-- `β^S_a = min { N − a : (a,N) ∈ S } ∈ ℕ∞` (the minimum of the empty set is `∞`). -/
 noncomputable def profileOf (S : Set (ℕ × ℕ)) (a : ℕ) : ℕ∞ :=
   ⨅ (N : ℕ) (_ : (a, N) ∈ S), ((N - a : ℕ) : ℕ∞)
-
-/-- Equivalent notation: `ρ_a = β_a − 1 ∈ {−1,0,1,…} ∪ {∞}`, as an element of
-`WithTop ℤ` (`∞ − 1 = ∞`). -/
-def rhoOf (β : ℕ → ℕ∞) (a : ℕ) : WithTop ℤ :=
-  ENat.map (fun n : ℕ => (n : ℤ) - 1) (β a)
-
-/-- `ρ_a = −1` exactly when `β_a = 0`. -/
-theorem rhoOf_eq_neg_one_iff (β : ℕ → ℕ∞) (a : ℕ) :
-    rhoOf β a = ((-1 : ℤ) : WithTop ℤ) ↔ β a = 0 := by
-  unfold rhoOf
-  generalize β a = e
-  induction e using ENat.recTopCoe with
-  | top =>
-    simp only [ENat.map_top, ENat.top_ne_zero, iff_false]
-    exact WithTop.top_ne_coe
-  | coe n =>
-    simp only [ENat.map_natCast, WithTop.coe_inj, Nat.cast_eq_zero]
-    omega
-
-/-- `β = ρ + 1`, so the notation `ρ` carries the same information as the profile `β`. -/
-theorem rhoOf_add_one (β : ℕ → ℕ∞) (a : ℕ) :
-    rhoOf β a + 1 = ENat.map (fun n : ℕ => (n : ℤ)) (β a) := by
-  unfold rhoOf
-  generalize β a = e
-  induction e using ENat.recTopCoe with
-  | top => simp
-  | coe n =>
-    simp only [ENat.map_natCast]
-    rw [← WithTop.coe_one, ← WithTop.coe_add, sub_add_cancel]
-
-/-- The passage `β ↦ ρ` loses no information. -/
-theorem rhoOf_injective : Function.Injective rhoOf := by
-  intro β β' h
-  funext a
-  have h1 := rhoOf_add_one β a
-  rw [congrFun h a, rhoOf_add_one β' a] at h1
-  generalize β a = e at h1
-  generalize β' a = e' at h1
-  induction e using ENat.recTopCoe with
-  | top =>
-    induction e' using ENat.recTopCoe with
-    | top => rfl
-    | coe n => simp at h1
-  | coe m =>
-    induction e' using ENat.recTopCoe with
-    | top => simp at h1
-    | coe n =>
-      simp only [ENat.map_natCast, WithTop.coe_inj, Nat.cast_inj] at h1
-      rw [h1]
 
 namespace Problem
 
@@ -385,7 +336,7 @@ theorem rung_diag_iff (N : ℕ) :
   rw [Nat.sub_self]
   exact ⟨fun h x => h.2 x (Set.mem_univ x), fun h => ⟨le_rfl, fun x _ => h x⟩⟩
 
-/-- Lemma 1(c), first part: if some `κ_f` satisfies (3)–(5) on `X_f ∩ R_N`, then `WTC_N`. -/
+/-- Lemma 1(c), first part: if some `κ_f` satisfies (3) on `X_f ∩ R_N`, then `WTC_N`. -/
 theorem wtc_of_terminalLaw (N : ℕ)
     (h : ∃ κf : X → U, P.TerminalLaw κf (P.Xf ∩ P.reach N)) : P.WTC N := by
   obtain ⟨κf, hκ⟩ := h
@@ -395,7 +346,7 @@ theorem wtc_of_terminalLaw (N : ℕ)
 
 /-- Lemma 1(c), converse: if `WTC_N` holds, some map `X → U` exists, and, for every
 `y ∈ X_f ∩ R_N`, the infimum of `{ ℓ(y,v) + V_f(f(y,v)) : (y,v) ∈ Z, f(y,v) ∈ X_f }` is attained,
-then some `κ_f` satisfies (3)–(5) on `X_f ∩ R_N`.
+then some `κ_f` satisfies (3) on `X_f ∩ R_N`.
 
 Without the hypothesis `Nonempty (X → U)` the statement
 is false (`MPC.terminalLaw_of_wtc_of_attained_needs_maps`). -/
@@ -438,7 +389,7 @@ theorem attained_of_wtc_of_finite [Finite U] (N : ℕ) (hW : P.WTC N) :
     exact ⟨_, v, hvZ, hvXf, rfl⟩
 
 /-- Lemma 1(c), finite case: if `U` is finite and nonempty, then `WTC_N` implies that some `κ_f`
-satisfies (3)–(5) on `X_f ∩ R_N`. -/
+satisfies (3) on `X_f ∩ R_N`. -/
 theorem terminalLaw_of_wtc_of_finite [Finite U] [Nonempty U] (N : ℕ) (hW : P.WTC N) :
     ∃ κf : X → U, P.TerminalLaw κf (P.Xf ∩ P.reach N) :=
   terminalLaw_of_wtc_of_attained P N ⟨fun _ => Classical.arbitrary U⟩ hW

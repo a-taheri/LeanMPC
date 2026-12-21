@@ -1,8 +1,8 @@
 # LeanMPC
 
-LeanMPC is the first library that formalises model predictive control (MPC) theory in the Lean 4
+LeanMPC is the first library that formalizes model predictive control (MPC) theory in the Lean 4
 proof assistant, with Mathlib. It treats deterministic discrete-time systems with general
-constraints and needs no continuity, compactness or attainment assumptions. It characterises
+constraints and needs no continuity, compactness or attainment assumptions. It characterizes
 exactly when recursive feasibility and cost descent hold, for standard MPC and for MPC that commits
 inputs of its previous plan. Every result is checked by the Lean kernel from the definitions up.
 The library was produced by an agentic pipeline from a statements-only specification, under the
@@ -34,7 +34,7 @@ Then open a new terminal.
 
 ## Build
 
-LeanMPC has 23 modules and builds with Lean 4.36.0 and Mathlib 4.36.0.
+LeanMPC has 13 modules and builds with Lean 4.36.0 and Mathlib 4.36.0.
 
 ```sh
 git clone https://github.com/a-taheri/LeanMPC.git
@@ -62,14 +62,14 @@ Lean declarations of the results of the paper.
 
 | Result | Lean declarations |
 |---|---|
-| Lemma 1 | `rung_succ_right`, `rung_shift`, `trueRungs_isUpSet`, `rung_iff_shiftProp`, `rung_zero_iff_wtc`, `rung_diag_iff`, `wtc_of_terminalLaw`, `terminalLaw_of_wtc_of_attained` |
-| Theorem 1 | `profile_admissible`, `trueRungs_eq_ofProfile`, `ofProfile_profileOf`, `profileOf_ofProfile`, `realisation`, `rung_implication_iff`, `onsetS_le_onsetT`, `onset_pair_realised`, `onsetS_of_unique`, `Digraph.wtc_iff_terminalLaw`, `E1.trueRungs`, `E1.onsets` |
+| Lemma 1 | `rung_succ_right`, `rung_shift`, `trueRungs_isUpSet`, `rung_iff_shiftProp`, `rung_zero_iff_wtc`, `rung_diag_iff`, `wtc_of_terminalLaw`, `terminalLaw_of_wtc_of_attained`, `terminalLaw_of_wtc_of_finite` |
+| Theorem 1 | `profile_admissible`, `trueRungs_eq_ofProfile`, `ofProfile_profileOf`, `profileOf_ofProfile`, `realisation`, `rung_implication_iff`, `onsetS_le_onsetT`, `onsetS_eq_one_iff`, `shiftProp_iff_onsetS_le`, `wtc_iff_onsetT_le`, `onset_pair_realised`, `onsetS_of_unique`, `Digraph.wtc_iff_terminalLaw`, `E1.trueRungs`, `E1.onsets`, `E1.no_terminalLaw`, `E1.feasibleSets` |
 | Fig. 1 | `fig1`, `Fig1.profileOf_zero`, `Fig1.profileOf_one`, `Fig1.profileOf_ge_two` |
-| Theorem 2 | `committed_iff`, `warm_descent`, `warm_summable`, `warm_exists`, `committed_converse`, `rung_committed_mono`, `rep_one_iff`, `rep_full_iff` |
-| Theorem 3 | `shiftProp_iff_value_le`, `value_succ_le_of_value_le`, `shiftProp_mono`, `rung_zero_iff_wtc'`, `shiftProp_of_wtc`, `wtc_one_iff_forall_shiftProp`, `value_mono_of_terminalLaw`, `value_le_Vf_of_terminalLaw` |
+| Theorem 2 | `committed_iff`, `warm_descent`, `warm_summable`, `warm_exists`, `value_bot_lt_of_nonneg`, `value_bot_lt_of_finite`, `committed_converse`, `rung_committed_mono`, `rep_one_iff`, `rep_full_iff`, `Controls.C2_1` |
+| Theorem 3 | `shiftProp_iff_value_le`, `value_succ_le_of_value_le`, `value_succ_le_of_shiftProp`, `shiftProp_mono`, `rung_zero_iff_wtc'`, `shiftProp_of_wtc`, `value_one_le_iff_wtc`, `wtc_one_iff_forall_shiftProp`, `value_mono_of_terminalLaw`, `value_le_Vf_of_terminalLaw` |
 | Section 5 | `strongFeasible_iff_reach`, `feasible_mono_iff_controlInvariant`, `fourState`, `Controls.C1_2` |
 | Example 1 | `Example1.f_one_notMem`, `Example1.classical_fails`, `Example1.reach_eq`, `Example1.wtc_one`, `Example1.shiftProp_Icc`, `Example1.shift_zero_margin`, `Example1.feasible_one_eq`, `Example1.feasible_two_eq`, `Example1.feasible_one_subset_two`, `Example1.three_quarters` |
-| Section 6 | `terminalLaw_of_wtc_of_attained_needs_maps`, `cl_iff_exists_terminalLaw_needs_maps` |
+| Section 6 | `terminalLaw_of_wtc_of_attained_needs_maps`, `cl_iff_exists_terminalLaw`, `cl_iff_exists_terminalLaw_needs_maps` |
 
 ## Agents
 

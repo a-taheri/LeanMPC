@@ -3,30 +3,24 @@ module
 public import LeanMPCTheorems.Basic.Lemma0
 
 /-!
-# Terminal laws, `S_N`, `WTC_N`, special classes, closed loop
+# Terminal laws, `S_N`, `WTC_N`, special classes, shifted plan
 
-* Terminal laws: `MPC.Problem.TerminalLawAt`, `MPC.Problem.TerminalLaw` (conditions (3)–(5)).
+* Terminal laws: `MPC.Problem.TerminalLawAt`, `MPC.Problem.TerminalLaw` (conditions (3)).
 * Definition 1: `MPC.Problem.ShiftProp` (`S_N`, for `N ≥ 1`, written `[NeZero N]`) and
   `MPC.Problem.WTC` (`WTC_N`).
 * Special classes: `MPC.Problem.IsFeasibilityOnly`, `MPC.Problem.feasibilityOnly`,
   `MPC.Problem.StrongFeasible`, `MPC.Digraph.problem` (`P(V,E,T)`).
-* Closed loop: `MPC.Problem.shiftedPlan` (`u⁺`, the shifted plan (6)), `MPC.Problem.IsClosedLoop`
-  (horizon `N = M + 1 ≥ 1`).
+* Shifted plan: `MPC.Problem.shiftedPlan` (`u⁺`, the shifted plan (4), horizon `N = M + 1 ≥ 1`).
 
-Further lemmas: `MPC.Problem.strongFeasible_iff`,
-`MPC.Digraph.adm_iff_walk` ("its plans are walks"), `MPC.Problem.shiftedPlan_mem_admSet_iff`,
-`MPC.Problem.cost_shiftedPlan`, `MPC.Problem.shiftedPlan_of_terminalLawAt`.
-The hypothesis `N ≥ 1` is written `[NeZero N]`; `MPC.neZero_iff_one_le` relates the two forms.
+Further lemmas: `MPC.Digraph.adm_iff_walk` ("its plans are walks"),
+`MPC.Problem.shiftedPlan_mem_admSet_iff`, `MPC.Problem.cost_shiftedPlan`,
+`MPC.Problem.shiftedPlan_of_terminalLawAt`.
+The hypothesis `N ≥ 1` is written `[NeZero N]`.
 -/
 
 @[expose] public section
 
 namespace MPC
-
-/-- The hypothesis "`N ≥ 1`" of `S_N` and of strong feasibility is the instance `[NeZero N]`
-(which provides the first index `0 : Fin N`). The two formulations are equivalent. -/
-theorem neZero_iff_one_le (N : ℕ) : NeZero N ↔ 1 ≤ N := by
-  rw [neZero_iff, Nat.one_le_iff_ne_zero]
 
 namespace Problem
 
@@ -34,13 +28,13 @@ variable {X U : Type*} (P : Problem X U)
 
 /-! ### Terminal law -/
 
-/-- `κ_f` satisfies (3)–(5) at the state `x`:
-(3) `(x, κ_f(x)) ∈ Z`; (4) `f(x, κ_f(x)) ∈ X_f`; (5) `ℓ(x, κ_f(x)) + V_f(f(x, κ_f(x))) ≤ V_f(x)`. -/
+/-- `κ_f` satisfies (3) at the state `x`:
+(3a) `(x, κ_f(x)) ∈ Z`; (3b) `f(x, κ_f(x)) ∈ X_f`; (3c) `ℓ(x, κ_f(x)) + V_f(f(x, κ_f(x))) ≤ V_f(x)`. -/
 def TerminalLawAt (κf : X → U) (x : X) : Prop :=
   (x, κf x) ∈ P.Z ∧ P.f x (κf x) ∈ P.Xf ∧ P.ℓ x (κf x) + P.Vf (P.f x (κf x)) ≤ P.Vf x
 
-/-- Terminal law: `κ_f : X → U` satisfies (3)–(5) on `S ⊆ X` if every `x ∈ S`
-satisfies (3)–(5). -/
+/-- Terminal law: `κ_f : X → U` satisfies (3) on `S ⊆ X` if every `x ∈ S`
+satisfies (3). -/
 def TerminalLaw (κf : X → U) (S : Set X) : Prop :=
   ∀ x ∈ S, P.TerminalLawAt κf x
 
@@ -84,12 +78,6 @@ def StrongFeasible (N : ℕ) [NeZero N] : Prop :=
 theorem feasibilityOnly_isFeasibilityOnly : P.feasibilityOnly.IsFeasibilityOnly :=
   ⟨fun _ _ => rfl, fun _ => rfl⟩
 
-theorem feasibilityOnly_eq_self (h : P.IsFeasibilityOnly) : P.feasibilityOnly = P := by
-  obtain ⟨hℓ, hV⟩ := h
-  cases P
-  simp only [feasibilityOnly, Problem.mk.injEq, true_and, and_true]
-  exact ⟨funext fun x => funext fun u => (hℓ x u).symm, funext fun x => (hV x).symm⟩
-
 theorem adm_feasibilityOnly (N : ℕ) (x : X) (u : Fin N → U) :
     P.feasibilityOnly.Adm N x u ↔ P.Adm N x u := by
   induction N generalizing x with
@@ -99,61 +87,19 @@ theorem adm_feasibilityOnly (N : ℕ) (x : X) (u : Fin N → U) :
     rw [ih]
     rfl
 
-theorem cost_feasibilityOnly (N : ℕ) (x : X) (u : Fin N → U) :
-    P.feasibilityOnly.cost N x u = 0 := by
-  induction N generalizing x with
-  | zero => rfl
-  | succ N ih =>
-    rw [cost, ih]
-    exact add_zero 0
-
-/-- Strong feasibility at `N` means: every admissible plan can be followed, after its first
-input, by some admissible plan of the same length. -/
-theorem strongFeasible_iff (N : ℕ) [NeZero N] :
-    P.StrongFeasible N ↔ ∀ x, ∀ u ∈ P.admSet N x, (P.admSet N (P.f x (u 0))).Nonempty := by
-  constructor
-  · intro h x u hu
-    obtain ⟨v, hv, -⟩ := h x u ((P.adm_feasibilityOnly N x u).2 hu) 1 one_pos
-    exact ⟨v, (P.adm_feasibilityOnly N _ v).1 hv⟩
-  · intro h x u hu δ hδ
-    obtain ⟨v, hv⟩ := h x u ((P.adm_feasibilityOnly N x u).1 hu)
-    refine ⟨v, (P.adm_feasibilityOnly N _ v).2 hv, ?_⟩
-    rw [cost_feasibilityOnly, cost_feasibilityOnly]
-    change (0 : ℝ) ≤ 0 - 0 + δ
-    linarith
-
 /-! ### Closed-loop sequences -/
 
-/-- The shifted plan (6), horizon `N = M + 1`: `u⁺ = Fin.snoc (tail u) (κ_f(φ_N(x,u)))`, that is
+/-- The shifted plan (4), horizon `N = M + 1`: `u⁺ = Fin.snoc (tail u) (κ_f(φ_N(x,u)))`, that is
 `(u_1, …, u_{N−1}, κ_f(φ_N(x,u)))`. -/
 def shiftedPlan (M : ℕ) (κf : X → U) (x : X) (u : Fin (M + 1) → U) : Fin (M + 1) → U :=
   Fin.snoc (Fin.tail u) (κf (P.finalState (M + 1) x u))
-
-/-- Closed-loop sequence, horizon `N = M + 1 ≥ 1`:
-for every `k`, `x_{k+1} = f(x_k, u_k 0)`, and if the shifted plan `u_k⁺` of `u_k` at `x_k` lies in
-`A_N(x_{k+1})`, then `u_{k+1} ∈ A_N(x_{k+1})` and `J_N(x_{k+1},u_{k+1}) ≤ J_N(x_{k+1},u_k⁺)`. -/
-def IsClosedLoop (M : ℕ) (κf : X → U) (x : ℕ → X) (u : ℕ → Fin (M + 1) → U) : Prop :=
-  ∀ k : ℕ, x (k + 1) = P.f (x k) (u k 0) ∧
-    (P.shiftedPlan M κf (x k) (u k) ∈ P.admSet (M + 1) (x (k + 1)) →
-      u (k + 1) ∈ P.admSet (M + 1) (x (k + 1)) ∧
-        P.cost (M + 1) (x (k + 1)) (u (k + 1)) ≤
-          P.cost (M + 1) (x (k + 1)) (P.shiftedPlan M κf (x k) (u k)))
 
 section ShiftedPlan
 
 variable (M : ℕ) (κf : X → U) (x : X) (u : Fin (M + 1) → U)
 
-theorem shiftedPlan_castSucc (i : Fin M) :
-    P.shiftedPlan M κf x u (Fin.castSucc i) = u i.succ := by
-  rw [shiftedPlan, Fin.snoc_castSucc]
-  rfl
-
-theorem shiftedPlan_last :
-    P.shiftedPlan M κf x u (Fin.last M) = κf (P.finalState (M + 1) x u) := by
-  rw [shiftedPlan, Fin.snoc_last]
-
 /-- For an admissible `u`, the shifted plan is admissible at `f(x,u₀)` iff `κ_f` satisfies
-(3) and (4) at `φ_N(x,u)`. -/
+(3a) and (3b) at `φ_N(x,u)`. -/
 theorem shiftedPlan_mem_admSet_iff (hu : u ∈ P.admSet (M + 1) x) :
     P.shiftedPlan M κf x u ∈ P.admSet (M + 1) (P.f x (u 0)) ↔
       (P.finalState (M + 1) x u, κf (P.finalState (M + 1) x u)) ∈ P.Z ∧
@@ -175,7 +121,7 @@ theorem cost_shiftedPlan :
   simp only [finalState]
   ring
 
-/-- If `u ∈ A_N(x)` and `κ_f` satisfies (3)–(5) at `φ_N(x,u)`, then `u⁺ ∈ A_N(f(x,u₀))` and
+/-- If `u ∈ A_N(x)` and `κ_f` satisfies (3) at `φ_N(x,u)`, then `u⁺ ∈ A_N(f(x,u₀))` and
 `J_N(f(x,u₀),u⁺) ≤ J_N(x,u) − ℓ(x,u₀)`. -/
 theorem shiftedPlan_of_terminalLawAt (hu : u ∈ P.admSet (M + 1) x)
     (hκ : P.TerminalLawAt κf (P.finalState (M + 1) x u)) :

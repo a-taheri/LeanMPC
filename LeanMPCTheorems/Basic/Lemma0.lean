@@ -5,7 +5,7 @@ public import LeanMPCTheorems.Basic.Problem
 /-!
 # Splitting, Bellman equation, reach sets
 
-* Splitting: `MPC.Problem.adm_append_iff`, `MPC.Problem.cost_append`, with
+* Splitting: `MPC.Problem.adm_append_iff`, with
   `Pre_k` = `MPC.Problem.Pre` and `C_k` = `MPC.Problem.prefixCost`.
 * Bellman equation: `MPC.Problem.value_succ`.
 * Reach sets: `MPC.Problem.reach_succ_subset`, `MPC.Problem.mem_reach_iff`.
@@ -130,14 +130,6 @@ theorem adm_append_iff (x : X) (p : Fin k → U) (q : Fin m → U) :
 theorem cost_append_eq (x : X) (p : Fin k → U) (q : Fin m → U) :
     P.cost (k + m) x (Fin.append p q) = P.prefixCost k x p + P.cost m (P.finalState k x p) q := by
   rw [cost_eq_prefixCost, cost_eq_prefixCost, prefixCost_append, finalState_append, add_assoc]
-
-/-- Splitting, cost: in the case `Adm_{k+m}(x, Fin.append p q)`,
-`J_{k+m}(x, Fin.append p q) = C_k(x,p) + J_m(φ_k(x,p), q)`.
-(The identity holds without the hypothesis: `MPC.Problem.cost_append_eq`.) -/
-theorem cost_append (x : X) (p : Fin k → U) (q : Fin m → U) :
-    P.Adm (k + m) x (Fin.append p q) →
-      P.cost (k + m) x (Fin.append p q) = P.prefixCost k x p + P.cost m (P.finalState k x p) q :=
-  fun _ => P.cost_append_eq x p q
 
 end Append
 

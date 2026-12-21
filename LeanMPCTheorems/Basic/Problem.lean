@@ -110,11 +110,6 @@ theorem prefixState_succ_of_le (x : X) (u : Fin N → U) {i : ℕ} (h : N ≤ i)
     P.prefixState x u (i + 1) = P.prefixState x u i := by
   rw [prefixState, dite_eq_right (Nat.not_lt.2 h)]
 
-/-- `s_{i+1} = f(s_i, u_i)` for `i : Fin N`. -/
-theorem prefixState_fin_succ (x : X) (u : Fin N → U) (i : Fin N) :
-    P.prefixState x u (i + 1) = P.f (P.prefixState x u i) (u i) :=
-  P.prefixState_succ_of_lt x u i.isLt
-
 /-- Prefix states seen from the second state: `s_{i+1}(x,u) = s_i(f(x,u₀), tail u)`. -/
 theorem prefixState_succ_eq_tail (x : X) (u : Fin (N + 1) → U) (i : ℕ) :
     P.prefixState x u (i + 1) = P.prefixState (P.f x (u 0)) (Fin.tail u) i := by
