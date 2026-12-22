@@ -3,10 +3,10 @@ module
 public import LeanMPCTheorems.Basic.Lemma0
 
 /-!
-# Terminal laws, `S_N`, `WTC_N`, special classes, shifted plan
+# Terminal laws, `F_N`, `WTC_N`, special classes, shifted plan
 
 * Terminal laws: `MPC.Problem.TerminalLawAt`, `MPC.Problem.TerminalLaw` (conditions (3)).
-* Definition 1: `MPC.Problem.ShiftProp` (`S_N`, for `N ≥ 1`, written `[NeZero N]`) and
+* Definition 1: `MPC.Problem.ShiftProp` (`F_N`, for `N ≥ 1`, written `[NeZero N]`) and
   `MPC.Problem.WTC` (`WTC_N`).
 * Special classes: `MPC.Problem.IsFeasibilityOnly`, `MPC.Problem.feasibilityOnly`,
   `MPC.Problem.StrongFeasible`, `MPC.Digraph.problem` (`P(V,E,T)`).
@@ -38,9 +38,9 @@ satisfies (3). -/
 def TerminalLaw (κf : X → U) (S : Set X) : Prop :=
   ∀ x ∈ S, P.TerminalLawAt κf x
 
-/-! ### Shift property (Definition 1) -/
+/-! ### Feasible descent property (Definition 1) -/
 
-/-- Shift property `S_N` (Definition 1), `N ≥ 1`:
+/-- Feasible descent property `F_N` (Definition 1), `N ≥ 1`:
 `∀x ∀u ∈ A_N(x) ∀δ > 0 ∃v ∈ A_N(f(x,u₀)): J_N(f(x,u₀),v) ≤ J_N(x,u) − ℓ(x,u₀) + δ`.
 The hypothesis `N ≥ 1` is the instance `[NeZero N]`, which provides the index `0 : Fin N`. -/
 def ShiftProp (N : ℕ) [NeZero N] : Prop :=
@@ -71,7 +71,7 @@ def feasibilityOnly : Problem X U where
   Vf := fun _ => 0
   Xf := P.Xf
 
-/-- Strong feasibility at `N` (`N ≥ 1`) is `S_N` of the feasibility-only version. -/
+/-- Strong feasibility at `N` (`N ≥ 1`) is `F_N` of the feasibility-only version. -/
 def StrongFeasible (N : ℕ) [NeZero N] : Prop :=
   P.feasibilityOnly.ShiftProp N
 

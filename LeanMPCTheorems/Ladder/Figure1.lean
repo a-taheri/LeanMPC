@@ -5,15 +5,15 @@ public import LeanMPCTheorems.Ladder.Onsets
 public import LeanMPCTheorems.Ladder.Profiles
 
 /-!
-# Fig. 1: the up-set and its profile
+# Fig. 1: the upper set and its profile
 
-Fig. 1 shows the up-set `{(a,N) ∈ Ω : (2 ≤ a + 1 ∧ 2 ≤ N) ∨ 4 ≤ N}` of the proof of
-Theorem 1(d) for `(N_S, N_T) = (2, 4)`. Its profile is `β = (4, 1, 0, 0, …)`.
+Fig. 1 shows the upper set `{(a,N) ∈ Ω : (2 ≤ a + 1 ∧ 2 ≤ N) ∨ 4 ≤ N}` of the proof of
+Theorem 1(d) for `(N_F, N_T) = (2, 4)`. Its profile is `β = (4, 1, 0, 0, …)`.
 
-* `MPC.Fig1.upSet` is the up-set, `MPC.Fig1.upSet_isUpSet` shows that it is one.
+* `MPC.Fig1.upSet` is the upper set, `MPC.Fig1.upSet_isUpSet` shows that it is one.
 * `MPC.Fig1.profileOf_zero`, `MPC.Fig1.profileOf_one`, `MPC.Fig1.profileOf_ge_two`: its profile
   is `β_0 = 4`, `β_1 = 1`, `β_a = 0` for `a ≥ 2`.
-* `MPC.fig1`: a finite digraph problem `P` has `𝒯(P) = upSet`, `N_S = 2`, `N_T = 4` and
+* `MPC.fig1`: a finite digraph problem `P` has `𝒯(P) = upSet`, `N_F = 2`, `N_T = 4` and
   `β(P) = (4, 1, 0, 0, …)`.
 -/
 
@@ -23,8 +23,8 @@ namespace MPC
 
 namespace Fig1
 
-/-- The up-set of Fig. 1: `{(a,N) ∈ Ω : (2 ≤ a + 1 ∧ 2 ≤ N) ∨ 4 ≤ N}`, the up-set of the proof of
-Theorem 1(d) for `(N_S, N_T) = (2, 4)`. -/
+/-- The upper set of Fig. 1: `{(a,N) ∈ Ω : (2 ≤ a + 1 ∧ 2 ≤ N) ∨ 4 ≤ N}`, the upper set of the proof of
+Theorem 1(d) for `(N_F, N_T) = (2, 4)`. -/
 def upSet : Set (ℕ × ℕ) :=
   {x | x ∈ Omega ∧ ((2 ≤ x.1 + 1 ∧ 2 ≤ x.2) ∨ 4 ≤ x.2)}
 
@@ -65,8 +65,8 @@ theorem profileOf_ge_two (a : ℕ) (ha : 2 ≤ a) : profileOf upSet a = ((0 : �
 
 end Fig1
 
-/-- Fig. 1: some finite digraph problem `P` has `𝒯(P)` equal to the up-set of Fig. 1, onsets
-`N_S = 2` and `N_T = 4`, and profile `β(P) = (4, 1, 0, 0, …)`. -/
+/-- Fig. 1: some finite digraph problem `P` has `𝒯(P)` equal to the upper set of Fig. 1, onsets
+`N_F = 2` and `N_T = 4`, and profile `β(P) = (4, 1, 0, 0, …)`. -/
 theorem fig1 :
     ∃ (V : Type) (_ : Fintype V) (E : V → V → Prop) (T : Set V),
       (Digraph.problem V E T).trueRungs = Fig1.upSet ∧

@@ -96,7 +96,7 @@ theorem trueRungs_eq_ofProfile : P.trueRungs = ofProfile P.profile := by
   ext ⟨a, N⟩
   exact and_congr Iff.rfl (P.profile_le_iff a (N - a)).symm
 
-/-- Theorem 1(a): for every up-set `S`, `β^S` is admissible and `U_{β^S} = S`. -/
+/-- Theorem 1(a): for every upper set `S`, `β^S` is admissible and `U_{β^S} = S`. -/
 theorem ofProfile_profileOf (S : Set (ℕ × ℕ)) (hS : IsUpSet S) :
     IsAdmissibleProfile (profileOf S) ∧ ofProfile (profileOf S) = S := by
   obtain ⟨hSΩ, hup⟩ := hS
@@ -122,7 +122,7 @@ theorem ofProfile_profileOf (S : Set (ℕ × ℕ)) (hS : IsUpSet S) :
     · intro h
       exact ⟨hSΩ h, (profileOf_le_iff S a (N - a)).2 ⟨N, h, le_rfl⟩⟩
 
-/-- Theorem 1(a): for every admissible `β`, `U_β` is an up-set and `β^{U_β} = β`. -/
+/-- Theorem 1(a): for every admissible `β`, `U_β` is an upper set and `β^{U_β} = β`. -/
 theorem profileOf_ofProfile (β : ℕ → ℕ∞) (hβ : IsAdmissibleProfile β) :
     IsUpSet (ofProfile β) ∧ profileOf (ofProfile β) = β := by
   constructor
@@ -149,7 +149,7 @@ theorem profileOf_ofProfile (β : ℕ → ℕ∞) (hβ : IsAdmissibleProfile β)
 theorem profile_eq_profileOf_trueRungs : P.profile = profileOf P.trueRungs := by
   rw [trueRungs_eq_ofProfile, (profileOf_ofProfile _ (profile_admissible P)).2]
 
-/-- The profile of a principal up-set `↑(0,k)` is `a ↦ k − a` (truncated). -/
+/-- The profile of a principal upper set `↑(0,k)` is `a ↦ k − a` (truncated). -/
 theorem profileOf_principalUpSet (k a : ℕ) :
     profileOf (principalUpSet (0, k)) a = ((k - a : ℕ) : ℕ∞) := by
   refine le_antisymm ((profileOf_le_iff _ a _).2 ⟨max k a, ?_, by omega⟩) ?_

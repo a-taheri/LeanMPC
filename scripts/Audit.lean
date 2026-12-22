@@ -42,12 +42,12 @@ def auditEndpoints : Array Name := #[
   -- Theorem 1(e)
   ``MPC.E1.trueRungs, ``MPC.E1.onsets, ``MPC.E1.no_terminalLaw, ``MPC.E1.feasibleSets,
   ``MPC.onsetS_of_unique,
-  -- Theorem 2(a) and (b)
+  -- Theorem 3(a) and (b)
   ``MPC.committed_iff, ``MPC.warm_descent, ``MPC.warm_summable,
-  -- Theorem 2(c) and (d)
+  -- Theorem 3(c) and (d)
   ``MPC.warm_exists, ``MPC.value_bot_lt_of_nonneg, ``MPC.value_bot_lt_of_finite,
   ``MPC.committed_converse,
-  -- Theorem 2(e)
+  -- Theorem 3(e)
   ``MPC.rung_committed_mono,
   ``MPC.rep_one_iff, ``MPC.rep_full_iff,
   -- the system of Example 1
@@ -57,7 +57,7 @@ def auditEndpoints : Array Name := #[
   -- worked examples
   ``MPC.Controls.C1_2,
   ``MPC.Controls.C2_1, ``MPC.Controls.C3_2,
-  -- Theorem 3 and Section 5
+  -- Theorem 2 and Section 3
   ``MPC.shiftProp_iff_value_le, ``MPC.value_succ_le_of_value_le,
   ``MPC.value_succ_le_of_shiftProp, ``MPC.value_one_le_iff_wtc,
   ``MPC.wtc_one_iff_forall_shiftProp, ``MPC.value_mono_of_terminalLaw,
@@ -85,11 +85,11 @@ def auditSupport : Array Name := #[
   ``MPC.Problem.Pre, ``MPC.Problem.prefixCost, ``MPC.Problem.cost_append_eq,
   ``MPC.ereal_coe_add_iInf, ``MPC.Problem.finalState_eq_prefixState,
   ``MPC.Problem.adm_iff_pre, ``MPC.Problem.cost_eq_prefixCost,
-  -- terminal laws, S_N, WTC_N, special classes, closed loop
+  -- terminal laws, F_N, WTC_N, special classes, shifted plan
   ``MPC.Problem.TerminalLawAt, ``MPC.Problem.TerminalLaw, ``MPC.Problem.ShiftProp,
   ``MPC.Problem.WTC, ``MPC.Problem.IsFeasibilityOnly, ``MPC.Problem.feasibilityOnly,
   ``MPC.Problem.StrongFeasible, ``MPC.Digraph.problem, ``MPC.Problem.shiftedPlan,
-  -- lemmas on special classes and closed loops
+  -- lemmas on special classes and the shifted plan
   ``MPC.Digraph.adm_iff_walk,
   ``MPC.Problem.shiftedPlan_mem_admSet_iff, ``MPC.Problem.cost_shiftedPlan,
   ``MPC.Problem.shiftedPlan_of_terminalLawAt,
@@ -109,7 +109,7 @@ def auditSupport : Array Name := #[
   -- reached terminal sets, and the counterexample without `Nonempty (X → U)`
   ``MPC.Problem.withTerminal, ``MPC.Problem.CL,
   ``MPC.cl_iff_exists_terminalLaw_needs_maps,
-  -- Theorem 1(a): profiles as minima and the profile of a principal up-set
+  -- Theorem 1(a): profiles as minima and the profile of a principal upper set
   ``MPC.Problem.profile_le_iff, ``MPC.profileOf_le_iff,
   ``MPC.profileOf_eq_top_iff, ``MPC.IsAdmissibleProfile.le_sub,
   ``MPC.profile_eq_profileOf_trueRungs, ``MPC.profileOf_principalUpSet,
@@ -125,7 +125,7 @@ def auditSupport : Array Name := #[
   ``MPC.Digraph.rung_iff_finset, ``MPC.Digraph.rung_iff_le_add,
   -- Theorem 1(e): the system E1
   ``MPC.E1.State, ``MPC.E1.edges, ``MPC.E1.E, ``MPC.E1.problem, ``MPC.E1.rung_iff,
-  -- systems of `Controls.C1_2`–`Controls.C1_4`
+  -- the system of `Controls.C1_2`
   ``MPC.Controls.C12.problem, ``MPC.Controls.C12.E, ``MPC.Controls.C12.edges,
   ``MPC.Controls.C12.rung_iff,
   ``MPC.Controls.profile_onsets_of_principal,
@@ -139,7 +139,7 @@ def auditSupport : Array Name := #[
   ``MPC.Digraph.Gadget.v_mem_feasible, ``MPC.Digraph.Gadget.v_mem_reach,
   ``MPC.Digraph.Gadget.rung_iff, ``MPC.Digraph.Cycle.E, ``MPC.Digraph.Cycle.T,
   ``MPC.Digraph.Cycle.mem_feasible, ``MPC.Digraph.Cycle.not_rung,
-  -- the system of Example 1, `q_N`, `q_∞`, `p_N` and auxiliary lemmas
+  -- the system of Example 1, `q_N` and auxiliary lemmas
   ``MPC.Example1.problem, ``MPC.Example1.q,
   ``MPC.Example1.q_one, ``MPC.Example1.q_succ,
   ``MPC.Example1.mem_feasible_iff_sq,

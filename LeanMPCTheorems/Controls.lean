@@ -9,7 +9,7 @@ public import LeanMPCTheorems.Terminal.Example1
 # Worked examples
 
 Each theorem `MPC.Controls.Cx_y` proves the values of a concrete system. `C1_2` is the
-four-state digraph problem of Section 5, `C2_1` is `E1` with committed inputs (Section 4), and
+four-state digraph problem of Section 3, `C2_1` is `E1` with committed inputs (Section 4), and
 `C3_2` is the system of Example 1.
 
 The digraph of `C1_2` has vertex type `Fin 4` and an edge relation given by a `Finset`; its
@@ -20,14 +20,14 @@ feasible and reach sets are computed with `Digraph.iterF`/`Digraph.iterR` and ch
 
 namespace MPC.Controls
 
-/-- Consequences of `𝒯 = ↑(0,k)` (`k ≥ 1`): `β_a = k − a`, `N_S = N_T = k`. -/
+/-- Consequences of `𝒯 = ↑(0,k)` (`k ≥ 1`): `β_a = k − a`, `N_F = N_T = k`. -/
 theorem profile_onsets_of_principal {X U : Type*} (P : Problem X U) {k : ℕ} (hk : 1 ≤ k)
     (h : P.trueRungs = principalUpSet (0, k)) :
     (∀ a : ℕ, P.profile a = ((k - a : ℕ) : ℕ∞)) ∧ P.onsetS = k ∧ P.onsetT = k :=
   ⟨fun a => by rw [profile_eq_profileOf_trueRungs, h, profileOf_principalUpSet],
     onsets_of_trueRungs_eq_principal P hk h⟩
 
-/-! ### The four-state digraph problem of Section 5 -/
+/-! ### The four-state digraph problem of Section 3 -/
 
 namespace C12
 
@@ -56,7 +56,7 @@ theorem rung_iff (a b : ℕ) : problem.Rung a b ↔ 2 ≤ a + b :=
 end C12
 
 /-- The four-state problem: `R = {0,1,2}`, `R_2 = {0,2}`, `X_1 = {0,2,3}`, `X_2 = {0,1,2}`;
-`𝒯 = ↑(0,2)`; `β = (2,1,0,0,…)` (that is `β_a = 2 − a`); `N_S = N_T = 2`. -/
+`𝒯 = ↑(0,2)`; `β = (2,1,0,0,…)` (that is `β_a = 2 − a`); `N_F = N_T = 2`. -/
 theorem C1_2 :
     C12.problem.R = {0, 1, 2} ∧ C12.problem.reach 2 = {0, 2} ∧
       C12.problem.feasible 1 = {0, 2, 3} ∧ C12.problem.feasible 2 = {0, 1, 2} ∧

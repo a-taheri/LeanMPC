@@ -100,7 +100,7 @@ theorem onsetT_le {N : ℕ} (hN : 1 ≤ N) (h : P.WTC N) : P.onsetT ≤ N :=
 theorem le_onsetT {n : ℕ∞} (h : ∀ N : ℕ, 1 ≤ N → P.WTC N → n ≤ N) : n ≤ P.onsetT :=
   le_iInf fun N => le_iInf fun hN => le_iInf fun hW => h N hN hW
 
-/-- `S_M ⇒ S_N` for `1 ≤ M ≤ N` (`𝒯` is an up-set). -/
+/-- `F_M ⇒ F_N` for `1 ≤ M ≤ N` (`𝒯` is an upper set). -/
 theorem shiftProp_mono {M N : ℕ} [NeZero M] [NeZero N] (hMN : M ≤ N) (h : P.ShiftProp M) :
     P.ShiftProp N := by
   have hM := NeZero.ne M
@@ -112,12 +112,12 @@ theorem wtc_mono {M N : ℕ} (hMN : M ≤ N) (h : P.WTC M) : P.WTC N :=
   (rung_zero_iff_wtc P N).1 ((trueRungs_isUpSet P).2 _ ((rung_zero_iff_wtc P M).2 h)
     (0, N) (Nat.zero_le N) ⟨le_rfl, hMN⟩)
 
-/-- `WTC_N ⇒ S_N` for `N ≥ 1`. -/
+/-- `WTC_N ⇒ F_N` for `N ≥ 1`. -/
 theorem shiftProp_of_wtc {N : ℕ} [NeZero N] (h : P.WTC N) : P.ShiftProp N :=
   (rung_iff_shiftProp P N).1 ((trueRungs_isUpSet P).2 _ ((rung_zero_iff_wtc P N).2 h)
     (N - 1, N) (show N - 1 ≤ N by omega) ⟨Nat.zero_le _, le_rfl⟩)
 
-/-- Theorem 1(d): for `N ≥ 1`, `S_N ⇔ N_S ≤ N`. -/
+/-- Theorem 1(d): for `N ≥ 1`, `F_N ⇔ N_F ≤ N`. -/
 theorem shiftProp_iff_onsetS_le (N : ℕ) [NeZero N] : P.ShiftProp N ↔ P.onsetS ≤ N := by
   refine ⟨onsetS_le P, fun h => ?_⟩
   by_contra hS
@@ -141,13 +141,13 @@ theorem wtc_iff_onsetT_le (N : ℕ) (hN : 1 ≤ N) : P.WTC N ↔ P.onsetT ≤ N 
   norm_cast at h'
   omega
 
-/-- Theorem 1(d): `N_S ≤ N_T`. -/
+/-- Theorem 1(d): `N_F ≤ N_T`. -/
 theorem onsetS_le_onsetT : P.onsetS ≤ P.onsetT :=
   le_onsetT P fun N hN hW => by
     have : NeZero N := ⟨by omega⟩
     exact onsetS_le P (shiftProp_of_wtc P hW)
 
-/-- Theorem 1(d): `N_S = 1 ⇔ N_T = 1`. -/
+/-- Theorem 1(d): `N_F = 1 ⇔ N_T = 1`. -/
 theorem onsetS_eq_one_iff : P.onsetS = 1 ↔ P.onsetT = 1 := by
   have hS : P.onsetS = 1 ↔ P.ShiftProp 1 := by
     rw [shiftProp_iff_onsetS_le P 1, Nat.cast_one]
@@ -158,7 +158,7 @@ theorem onsetS_eq_one_iff : P.onsetS = 1 ↔ P.onsetT = 1 := by
   rw [hS, hT]
   exact (rung_iff_shiftProp P 1).symm.trans (rung_zero_iff_wtc P 1)
 
-/-- `N_S = k` from `S_k` and `¬S_N` for `1 ≤ N < k`. -/
+/-- `N_F = k` from `F_k` and `¬F_N` for `1 ≤ N < k`. -/
 theorem onsetS_eq_of {k : ℕ} [NeZero k] (hk : P.ShiftProp k)
     (hlt : ∀ (N : ℕ) [NeZero N], N < k → ¬ P.ShiftProp N) : P.onsetS = k :=
   le_antisymm (onsetS_le P hk) (le_onsetS P fun N _ hN => Nat.cast_le.2 (by
@@ -178,7 +178,7 @@ theorem onsetT_eq_of {k : ℕ} (hk1 : 1 ≤ k) (hk : P.WTC k)
 theorem onsetT_eq_top_of (h : ∀ N : ℕ, 1 ≤ N → ¬ P.WTC N) : P.onsetT = ⊤ :=
   eq_top_iff.2 (le_onsetT P fun N hN hW => absurd hW (h N hN))
 
-/-- If `𝒯(P) = ↑(0,k)` with `k ≥ 1`, then `N_S = N_T = k`. -/
+/-- If `𝒯(P) = ↑(0,k)` with `k ≥ 1`, then `N_F = N_T = k`. -/
 theorem onsets_of_trueRungs_eq_principal {k : ℕ} (hk : 1 ≤ k)
     (h : P.trueRungs = principalUpSet (0, k)) : P.onsetS = k ∧ P.onsetT = k := by
   have hS : ∀ (N : ℕ) [NeZero N], P.ShiftProp N ↔ k ≤ N := fun N _ => by
@@ -406,7 +406,7 @@ theorem trueRungs : problem.trueRungs = {p | p ∈ Omega ∧ 1 ≤ p.1} := by
   ext ⟨a, N⟩
   exact and_congr Iff.rfl (rung_iff a (N - a))
 
-/-- Theorem 1(e): `N_S(E1) = 2` and `N_T(E1) = ∞`. -/
+/-- Theorem 1(e): `N_F(E1) = 2` and `N_T(E1) = ∞`. -/
 theorem onsets : problem.onsetS = 2 ∧ problem.onsetT = ⊤ := by
   have hS : ∀ (N : ℕ) [NeZero N], problem.ShiftProp N ↔ 2 ≤ N := fun N _ => by
     rw [← rung_iff_shiftProp, Problem.mem_trueRungs, rung_iff]
@@ -451,7 +451,7 @@ theorem feasibleSets :
 end E1
 
 /-- Theorem 1(e): every problem whose state type has exactly one element has
-`N_S ∈ {1, ∞}`. -/
+`N_F ∈ {1, ∞}`. -/
 theorem onsetS_of_unique {X U : Type*} (P : Problem X U) (hX : ∃ x₀ : X, ∀ x : X, x = x₀) :
     P.onsetS = 1 ∨ P.onsetS = ⊤ := by
   obtain ⟨x₀, hx₀⟩ := hX

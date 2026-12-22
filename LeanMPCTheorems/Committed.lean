@@ -7,11 +7,11 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Order
 public import Mathlib.Topology.Order.Basic
 
 /-!
-# Theorem 2: MPC with committed inputs
+# Theorem 3: MPC with committed inputs
 
-* Section 4: `MPC.Problem.Rep` (Rep_b(N), the condition of Theorem 2(a)), `MPC.Problem.warmClass`
+* Section 4: `MPC.Problem.Rep` (Rep_b(N), the condition of Theorem 3(a)), `MPC.Problem.warmClass`
   (W_b), `MPC.Problem.warmValue` (B_b), `MPC.Problem.IsWarmSeq` (b-warm ε-sequences).
-* Theorem 2(a) `MPC.committed_iff`; (b) `MPC.warm_descent`, `MPC.warm_summable`;
+* Theorem 3(a) `MPC.committed_iff`; (b) `MPC.warm_descent`, `MPC.warm_summable`;
   (c) `MPC.warm_exists` (with `MPC.value_bot_lt_of_nonneg`, `MPC.value_bot_lt_of_finite`);
   (d) `MPC.committed_converse`; (e) `MPC.rung_committed_mono`, `MPC.rep_one_iff`,
   `MPC.rep_full_iff`.
@@ -77,7 +77,7 @@ variable {X U : Type*} (P : Problem X U)
 
 /-! ### Committed inputs -/
 
-/-- `Rep_b(N)`, the condition of Theorem 2(a): `∀x ∀u ∈ A_N(x) ∀δ > 0 ∃v ∈ A_N(f(x,u_0))` with
+/-- `Rep_b(N)`, the condition of Theorem 3(a): `∀x ∀u ∈ A_N(x) ∀δ > 0 ∃v ∈ A_N(f(x,u_0))` with
 `(∀i, i + 1 < b ⇒ v_i = u_{i+1})` and `J_N(f(x,u_0),v) ≤ J_N(x,u) − ℓ(x,u_0) + δ`.
 `N ≥ 1` is the instance `[NeZero N]`. -/
 def Rep (N b : ℕ) [NeZero N] : Prop :=
@@ -189,11 +189,11 @@ def warmSeqOf {N : ℕ} [NeZero N] (g : ℕ → X → (Fin N → U) → (Fin N �
 
 end Problem
 
-/-! ### Theorem 2 -/
+/-! ### Theorem 3 -/
 
 variable {X U : Type*} (P : Problem X U)
 
-/-- Theorem 2(a) (committed inputs): for `b ≥ 1` and `N = a + b`, `Λ(a,b) ⇔ Rep_b(N)`. -/
+/-- Theorem 3(a) (committed inputs): for `b ≥ 1` and `N = a + b`, `Λ(a,b) ⇔ Rep_b(N)`. -/
 theorem committed_iff (a b : ℕ) [NeZero b] : P.Rung a b ↔ P.Rep (b + a) b := by
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (NeZero.ne b)
   rw [P.rep_iff_warmValue_le]
@@ -209,7 +209,7 @@ theorem committed_iff (a b : ℕ) [NeZero b] : P.Rung a b ↔ P.Rep (b + a) b :=
     have hu : Fin.append p q ∈ P.admSet (c + 1 + a) x := (P.adm_append_iff x p q).2 ⟨hp, hq⟩
     exact (P.warmValue_le_iff x p q hp).1 (hRep x _ hu)
 
-/-- Theorem 2(b) (descent): assume `Λ(a,b)`. Every b-warm ε-sequence satisfies, for all `k` and `K`,
+/-- Theorem 3(b) (descent): assume `Λ(a,b)`. Every b-warm ε-sequence satisfies, for all `k` and `K`,
 `p_k ∈ A_N(x_k)`, `J_N(x_{k+1},p_{k+1}) ≤ J_N(x_k,p_k) − ℓ(x_k,p_k 0) + ε_k` and
 `Σ_{k<K} ℓ(x_k,p_k 0) ≤ J_N(x_0,p_0) − J_N(x_K,p_K) + Σ_{k<K} ε_k`. -/
 theorem warm_descent (a b : ℕ) [NeZero b] (hΛ : P.Rung a b) (ε : ℕ → ℝ) (x : ℕ → X)
@@ -243,7 +243,7 @@ theorem warm_descent (a b : ℕ) [NeZero b] (hΛ : P.Rung a b) (ε : ℕ → ℝ
     rw [Finset.sum_range_succ, Finset.sum_range_succ]
     linarith [hdesc K]
 
-/-- Theorem 2(b) (convergence): assume `Λ(a,b)`, `ℓ ≥ 0`, `V_f ≥ 0` and `ε` summable. Along every
+/-- Theorem 3(b) (convergence): assume `Λ(a,b)`, `ℓ ≥ 0`, `V_f ≥ 0` and `ε` summable. Along every
 b-warm ε-sequence, `k ↦ ℓ(x_k,p_k 0)` is summable and tends to `0`, and `σ(x_k) → 0` for every
 `σ : X → ℝ` with `σ ≥ 0` and `σ(x) ≤ ℓ(x,u)` for all `(x,u) ∈ Z`. -/
 theorem warm_summable (a b : ℕ) [NeZero b] (hΛ : P.Rung a b) (ε : ℕ → ℝ) (x : ℕ → X)
@@ -291,7 +291,7 @@ theorem exists_warm_step (a b : ℕ) [NeZero b] (hΛ : P.Rung a b)
   obtain ⟨v, hv, hvlt⟩ := exists_lt_of_biInf_lt hlt
   exact ⟨v, hv, hvlt.le⟩
 
-/-- Theorem 2(c) (existence): assume `Λ(a,b)` and `V_{a+1}(s) > −∞` for every `s ∈ R_b`. Then for
+/-- Theorem 3(c) (existence): assume `Λ(a,b)` and `V_{a+1}(s) > −∞` for every `s ∈ R_b`. Then for
 every `x_0`, every `p_0 ∈ A_N(x_0)` and every `ε` with all `ε_k > 0`, there is a b-warm
 ε-sequence starting at `(x_0,p_0)`. -/
 theorem warm_exists (a b : ℕ) [NeZero b] (hΛ : P.Rung a b)
@@ -313,13 +313,13 @@ theorem warm_exists (a b : ℕ) [NeZero b] (hΛ : P.Rung a b)
   exact ⟨fun k => (P.warmSeqOf g x₀ p₀ k).1, fun k => (P.warmSeqOf g x₀ p₀ k).2, rfl, rfl, hε,
     hp₀, fun k => ⟨rfl, (hg k _ _ (hadm k)).1, (hg k _ _ (hadm k)).2⟩⟩
 
-/-- Theorem 2(c): the hypothesis on `V_{a+1}` holds whenever `ℓ ≥ 0` and `V_f ≥ 0`. -/
+/-- Theorem 3(c): the hypothesis on `V_{a+1}` holds whenever `ℓ ≥ 0` and `V_f ≥ 0`. -/
 theorem value_bot_lt_of_nonneg (hℓ : ∀ y v, 0 ≤ P.ℓ y v) (hVf : ∀ y, 0 ≤ P.Vf y) (N : ℕ)
     (s : X) : ⊥ < P.value N s :=
   lt_of_lt_of_le (EReal.bot_lt_coe 0)
     (P.le_value_iff.2 fun u _ => EReal.coe_le_coe_iff.2 (P.cost_nonneg hℓ hVf N s u))
 
-/-- Theorem 2(c): the hypothesis on `V_{a+1}` holds whenever `U` is finite. -/
+/-- Theorem 3(c): the hypothesis on `V_{a+1}` holds whenever `U` is finite. -/
 theorem value_bot_lt_of_finite [Finite U] (N : ℕ) (s : X) : ⊥ < P.value N s := by
   by_cases h : (P.admSet N s).Nonempty
   · obtain ⟨u, hu, hmin⟩ := Set.exists_min_image _ (P.cost N s) (Set.toFinite _) h
@@ -331,7 +331,7 @@ theorem value_bot_lt_of_finite [Finite U] (N : ℕ) (s : X) : ⊥ < P.value N s 
   · rw [P.value_eq_top_iff.2 fun h' => h ((P.mem_feasible_iff).1 h')]
     exact bot_lt_top
 
-/-- Theorem 2(d) (converse): if `¬Λ(a,b)`, there are `x`, `p ∈ A_N(x)` and `η > 0` such that either
+/-- Theorem 3(d) (converse): if `¬Λ(a,b)`, there are `x`, `p ∈ A_N(x)` and `η > 0` such that either
 `W_b(x,p) = ∅`, or every `q ∈ W_b(x,p)` satisfies `J_N(f(x,p_0),q) ≥ J_N(x,p) − ℓ(x,p_0) + η`. -/
 theorem committed_converse (a b : ℕ) [NeZero b] (h : ¬ P.Rung a b) :
     ∃ x, ∃ p ∈ P.admSet (b + a) x, ∃ η : ℝ, 0 < η ∧
@@ -372,7 +372,7 @@ theorem committed_converse (a b : ℕ) [NeZero b] (h : ¬ P.Rung a b) :
     rw [ge_iff_le]
     linarith
 
-/-- Theorem 2(e): for `1 ≤ b′ ≤ b ≤ N`, `Λ(N−b,b) ⇒ Λ(N−b′,b′)`. -/
+/-- Theorem 3(e): for `1 ≤ b′ ≤ b ≤ N`, `Λ(N−b,b) ⇒ Λ(N−b′,b′)`. -/
 theorem rung_committed_mono {N b b' : ℕ} (_hb' : 1 ≤ b') (hbb' : b' ≤ b) (hbN : b ≤ N) :
     P.Rung (N - b) b → P.Rung (N - b') b' := by
   intro h
@@ -381,7 +381,7 @@ theorem rung_committed_mono {N b b' : ℕ} (_hb' : 1 ≤ b') (hbb' : b' ≤ b) (
   have h2 := rung_shift_iter P (b - b') h1
   rwa [show N - b + (b - b') = N - b' by omega] at h2
 
-/-- Theorem 2(e): `Rep_1(N) ⇔ S_N`. -/
+/-- Theorem 3(e): `Rep_1(N) ⇔ F_N`. -/
 theorem rep_one_iff (N : ℕ) [NeZero N] : P.Rep N 1 ↔ P.ShiftProp N := by
   constructor
   · intro h x u hu δ hδ
@@ -391,7 +391,7 @@ theorem rep_one_iff (N : ℕ) [NeZero N] : P.Rep N 1 ↔ P.ShiftProp N := by
     obtain ⟨v, hv, hle⟩ := h x u hu δ hδ
     exact ⟨v, hv, fun i hib _ => absurd hib (by omega), hle⟩
 
-/-- Theorem 2(e): `Rep_N(N) ⇔ WTC_N`. -/
+/-- Theorem 3(e): `Rep_N(N) ⇔ WTC_N`. -/
 theorem rep_full_iff (N : ℕ) [NeZero N] : P.Rep N N ↔ P.WTC N := by
   rw [← rung_zero_iff_wtc' P N]
   exact (committed_iff P 0 N).symm

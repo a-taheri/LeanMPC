@@ -7,10 +7,10 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # Theorem 1(b), (c) and (d): realisation by finite digraphs
 
-* `MPC.realisation` (Theorem 1(b)): every up-set `U ⊆ Ω` is `𝒯(P)` of a finite digraph problem.
+* `MPC.realisation` (Theorem 1(b)): every upper set `U ⊆ Ω` is `𝒯(P)` of a finite digraph problem.
 * `MPC.rung_implication_iff` (Theorem 1(c)): for `p, q ∈ Ω`, `p ≤ q` iff `p ∈ 𝒯(P) ⇒ q ∈ 𝒯(P)`
   for every problem, iff the same holds for every finite digraph problem.
-* `MPC.onset_pair_realised` (Theorem 1(d)): every admissible pair `(N_S, N_T)` is realised by
+* `MPC.onset_pair_realised` (Theorem 1(d)): every admissible pair `(N_F, N_T)` is realised by
   a finite digraph problem. It lives in this module, not in `Ladder/Onsets.lean`, because its
   proof uses Theorem 1(b).
 
@@ -350,7 +350,7 @@ theorem exists_digraph_rung_iff (β : ℕ → ℕ∞) (hβ : IsAdmissibleProfile
     · rw [← hm, ENat.toNat_natCast] at hle
       omega
 
-/-- Theorem 1(b) (realisation): for every up-set `U ⊆ Ω` there is a finite digraph problem `P`
+/-- Theorem 1(b) (realisation): for every upper set `U ⊆ Ω` there is a finite digraph problem `P`
 with `𝒯(P) = U`. -/
 theorem realisation (S : Set (ℕ × ℕ)) (hS : IsUpSet S) :
     ∃ (V : Type) (_ : Fintype V) (E : V → V → Prop) (T : Set V),
@@ -385,7 +385,7 @@ theorem rung_implication_iff (p q : ℕ × ℕ) (hp : p ∈ Omega) (hq : q ∈ O
 /-! ### Theorem 1(d) -/
 
 /-- Theorem 1(d): let `p, q ∈ ℕ∞` with `1 ≤ p ≤ q` and `(p = 1 ⇒ q = 1)`. Then some finite
-digraph problem has `N_S = p` and `N_T = q`. -/
+digraph problem has `N_F = p` and `N_T = q`. -/
 theorem onset_pair_realised (p q : ℕ∞) (hp : 1 ≤ p) (hpq : p ≤ q) (h1 : p = 1 → q = 1) :
     ∃ (V : Type) (_ : Fintype V) (E : V → V → Prop) (T : Set V),
       (Digraph.problem V E T).onsetS = p ∧ (Digraph.problem V E T).onsetT = q := by

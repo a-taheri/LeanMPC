@@ -13,7 +13,7 @@ A rung is a horizon condition `Λ(a,b)` (Definition 2), and the true rungs form 
   `MPC.principalUpSet` (↑p).
 * Profiles (Section 3): `MPC.Problem.profile` (β(P)), `MPC.IsAdmissibleProfile`,
   `MPC.ofProfile` (U_β), `MPC.profileOf` (β^U).
-* Onsets (Section 3): `MPC.Problem.onsetS` (N_S), `MPC.Problem.onsetT` (N_T).
+* Onsets (Section 3): `MPC.Problem.onsetS` (N_F), `MPC.Problem.onsetT` (N_T).
 * Lemma 1: `MPC.rung_succ_right`, `MPC.rung_shift`, `MPC.trueRungs_isUpSet`,
   `MPC.rung_iff_shiftProp`, `MPC.rung_zero_iff_wtc`, `MPC.rung_diag_iff`,
   `MPC.wtc_of_terminalLaw`, `MPC.terminalLaw_of_wtc_of_attained`,
@@ -92,18 +92,18 @@ theorem infAttained_of_finite {A : Set ℝ} (hA : A.Finite) (hne : A.Nonempty) :
   obtain ⟨c, hc, hmin⟩ := Set.exists_min_image A id hA hne
   exact (infAttained_iff A).2 ⟨c, hc, hmin⟩
 
-/-! ### Horizon conditions, Ω, up-sets (Definition 2) -/
+/-! ### Horizon conditions, Ω, upper sets (Definition 2) -/
 
 /-- `Ω = { (a,N) ∈ ℕ × ℕ : a ≤ N }`, with the componentwise order (the product order of
 `ℕ × ℕ`). -/
 def Omega : Set (ℕ × ℕ) :=
   {p | p.1 ≤ p.2}
 
-/-- Up-set: `S ⊆ Ω` is an up-set if `p ∈ S`, `q ∈ Ω` and `p ≤ q` imply `q ∈ S`. -/
+/-- Upper set: `S ⊆ Ω` is an upper set if `p ∈ S`, `q ∈ Ω` and `p ≤ q` imply `q ∈ S`. -/
 def IsUpSet (S : Set (ℕ × ℕ)) : Prop :=
   S ⊆ Omega ∧ ∀ p ∈ S, ∀ q ∈ Omega, p ≤ q → q ∈ S
 
-/-- The principal up-set `↑p = { q ∈ Ω : p ≤ q }`. -/
+/-- The principal upper set `↑p = { q ∈ Ω : p ≤ q }`. -/
 def principalUpSet (p : ℕ × ℕ) : Set (ℕ × ℕ) :=
   {q | q ∈ Omega ∧ p ≤ q}
 
@@ -141,8 +141,8 @@ def trueRungs : Set (ℕ × ℕ) :=
 noncomputable def profile (a : ℕ) : ℕ∞ :=
   ⨅ (b : ℕ) (_ : P.Rung a b), (b : ℕ∞)
 
-/-- Onset of the shift property: `N_S = min { N ≥ 1 : S_N } ∈ ℕ∞`
-(`N ≥ 1` is the instance `NeZero N`, as for `S_N`). -/
+/-- Onset of the feasible descent property: `N_F = min { N ≥ 1 : F_N } ∈ ℕ∞`
+(`N ≥ 1` is the instance `NeZero N`, as for `F_N`). -/
 noncomputable def onsetS : ℕ∞ :=
   ⨅ (N : ℕ) (_ : NeZero N) (_ : P.ShiftProp N), (N : ℕ∞)
 
@@ -243,7 +243,7 @@ theorem rung_shift_iter {a b : ℕ} (k : ℕ) (h : P.Rung a (b + k)) : P.Rung (a
     have h'' := ih h'
     rwa [show a + 1 + k = a + (k + 1) by omega] at h''
 
-/-- Lemma 1(a): `𝒯(P)` is an up-set. -/
+/-- Lemma 1(a): `𝒯(P)` is an upper set. -/
 theorem trueRungs_isUpSet : IsUpSet P.trueRungs := by
   refine ⟨fun p hp => hp.1, ?_⟩
   rintro ⟨a, N⟩ hp ⟨a', N'⟩ hq hle
@@ -257,7 +257,7 @@ theorem trueRungs_isUpSet : IsUpSet P.trueRungs := by
   have h2 := rung_shift_iter P (a' - a) h1
   rwa [show a + (a' - a) = a' by omega] at h2
 
-/-- `Λ(M,1) ⇔ S_{M+1}` (the core of Lemma 1(b), first part). -/
+/-- `Λ(M,1) ⇔ F_{M+1}` (the core of Lemma 1(b), first part). -/
 theorem rung_one_iff_shiftProp (M : ℕ) : P.Rung M 1 ↔ P.ShiftProp (M + 1) := by
   constructor
   · intro hΛ x u hu δ hδ
@@ -285,7 +285,7 @@ theorem rung_one_iff_shiftProp (M : ℕ) : P.Rung M 1 ↔ P.ShiftProp (M + 1) :=
     calc P.value (M + 1) (P.f x a) ≤ P.cost (M + 1) (P.f x a) v := P.value_le_cost hv
       _ ≤ ((P.cost M (P.f x a) w + δ : ℝ) : EReal) := EReal.coe_le_coe_iff.2 (by linarith)
 
-/-- Lemma 1(b), first part: for `N ≥ 1`, `(N−1,N) ∈ 𝒯 ⇔ S_N`. -/
+/-- Lemma 1(b), first part: for `N ≥ 1`, `(N−1,N) ∈ 𝒯 ⇔ F_N`. -/
 theorem rung_iff_shiftProp (N : ℕ) [NeZero N] : (N - 1, N) ∈ P.trueRungs ↔ P.ShiftProp N := by
   obtain ⟨M, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (NeZero.ne N)
   rw [P.mem_trueRungs]
