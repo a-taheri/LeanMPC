@@ -25,7 +25,7 @@ curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
 and on Windows with
 
 ```sh
-curl -O --location https://elan.lean-lang.org/elan-init.ps1
+curl.exe -O --location https://elan.lean-lang.org/elan-init.ps1
 powershell -ExecutionPolicy Bypass -f elan-init.ps1
 del elan-init.ps1
 ```
