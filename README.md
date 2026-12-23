@@ -7,6 +7,8 @@
 
 Max Planck Institute for Software Systems
 
+-----
+
 LeanMPC is the first library that formalizes model predictive control (MPC) theory in the Lean 4
 proof assistant, with Mathlib. It treats deterministic discrete-time systems with general
 constraints and needs no continuity, compactness or attainment assumptions. It characterizes
