@@ -134,9 +134,6 @@ Lean name and its proof in ordinary mathematical language.
 ![Theorem 2(a) in docs/PROOFS.md](docs/images/6.png)
 
 ## Citation
-
-If you use LeanMPC, please cite
-
 ```bibtex
 @misc{baharikordabad2026rethinking,
   title  = {Rethinking Terminal Conditions in Model Predictive Control with Lean Verification},
