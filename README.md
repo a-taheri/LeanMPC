@@ -133,6 +133,18 @@ Lean name and its proof in ordinary mathematical language.
 
 ![Theorem 2(a) in docs/PROOFS.md](docs/images/6.png)
 
+## Citation
+
+If you use LeanMPC, please cite
+
+```bibtex
+@misc{baharikordabad2026rethinking,
+  title  = {Rethinking Terminal Conditions in Model Predictive Control with Lean Verification},
+  author = {Bahari Kordabad, Arash and Majumdar, Rupak and Soudjani, Sadegh and Taheri, Ali},
+  year   = {2026}
+}
+```
+
 ## Contact
 
 For questions, contact Ali Taheri at ataheri@mpi-sws.org.
