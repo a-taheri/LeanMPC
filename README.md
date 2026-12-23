@@ -1,7 +1,10 @@
-# LeanMPC
+# Rethinking Terminal Conditions in Model Predictive Control with Lean Verification
 
-[Arash Bahari Kordabad](https://mpi-sws.org/people/arashbk), [Rupak Majumdar](https://mpi-sws.org/people/rupak),
-[Sadegh Soudjani](https://mpi-sws.org/people/sadegh) and [Ali Taheri](https://mpi-sws.org/people/ataheri),
+[![Lean](https://img.shields.io/badge/Lean-4.36.0-blue)](https://lean-lang.org)
+[![Mathlib](https://img.shields.io/badge/Mathlib-4.36.0-green)](https://github.com/leanprover-community/mathlib4)
+
+[Arash Bahari Kordabad](https://mpi-sws.org/people/arashbk), [Rupak Majumdar](https://mpi-sws.org/people/rupak), [Sadegh Soudjani](https://mpi-sws.org/people/sadegh), [Ali Taheri](https://mpi-sws.org/people/ataheri)
+
 Max Planck Institute for Software Systems
 
 LeanMPC is the first library that formalizes model predictive control (MPC) theory in the Lean 4
