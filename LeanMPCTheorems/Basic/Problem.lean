@@ -65,7 +65,7 @@ def cost : (N : ℕ) → X → (Fin N → U) → ℝ
 def admSet (N : ℕ) (x : X) : Set (Fin N → U) :=
   {u | P.Adm N x u}
 
-/-- Optimal value (2): `V_N(x) = ⨅_{u ∈ A_N(x)} J_N(x,u) ∈ EReal` (the empty infimum is `⊤`). -/
+/-- Optimal value (1b): `V_N(x) = ⨅_{u ∈ A_N(x)} J_N(x,u) ∈ EReal` (the empty infimum is `⊤`). -/
 noncomputable def value (N : ℕ) (x : X) : EReal :=
   ⨅ u ∈ P.admSet N x, (P.cost N x u : EReal)
 
@@ -178,7 +178,7 @@ theorem adm_iff_explicit (N : ℕ) (x : X) (u : Fin N → U) :
     simp only [admSet, Set.mem_ofPred_eq, Adm, ih, Fin.forall_fin_succ, Fin.val_zero,
       prefixState_zero, Fin.val_succ, P.prefixState_succ_eq_tail, Fin.tail, and_assoc]
 
-/-- Explicit form of the cost (1): `J_N(x,u) = V_f(s_N) + Σ_{i<N} ℓ(s_i,u_i)`. -/
+/-- Explicit form of the cost (1a): `J_N(x,u) = V_f(s_N) + Σ_{i<N} ℓ(s_i,u_i)`. -/
 theorem cost_eq_explicit (N : ℕ) (x : X) (u : Fin N → U) :
     P.cost N x u = P.Vf (P.prefixState x u N) + ∑ i : Fin N, P.ℓ (P.prefixState x u i) (u i) := by
   induction N generalizing x with

@@ -217,7 +217,7 @@ theorem rung_iff (a b : ℕ) :
   Problem.rung_iff_of_isFeasibilityOnly _ (problem_isFeasibilityOnly E T) a b
 
 /-- Theorem 1(d): for finite digraph problems and `N ∈ ℕ`, `WTC_N` holds iff some `κ_f`
-satisfies (3) on `X_f ∩ R_N`. -/
+satisfies (2) on `X_f ∩ R_N`. -/
 theorem wtc_iff_terminalLaw (N : ℕ) :
     (problem V E T).WTC N ↔
       ∃ κf : V → V, (problem V E T).TerminalLaw κf ((problem V E T).Xf ∩ (problem V E T).reach N) :=
@@ -423,7 +423,7 @@ theorem onsets : problem.onsetS = 2 ∧ problem.onsetT = ⊤ := by
   rw [Problem.mem_trueRungs, rung_iff] at h'
   exact absurd h'.2 (by simp)
 
-/-- Theorem 1(e): for every `N ≥ 1`, `z ∈ X_f ∩ R_N`, and no `κ_f` satisfies (3a) and (3b)
+/-- Theorem 1(e): for every `N ≥ 1`, `z ∈ X_f ∩ R_N`, and no `κ_f` satisfies (2a) and (2b)
 at `z`. -/
 theorem no_terminalLaw :
     ∀ N : ℕ, 1 ≤ N → z ∈ problem.Xf ∩ problem.reach N ∧

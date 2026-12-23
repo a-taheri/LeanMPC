@@ -5,12 +5,12 @@ public import LeanMPCTheorems.Basic.Lemma0
 /-!
 # Terminal laws, `F_N`, `WTC_N`, special classes, shifted plan
 
-* Terminal laws: `MPC.Problem.TerminalLawAt`, `MPC.Problem.TerminalLaw` (conditions (3)).
+* Terminal laws: `MPC.Problem.TerminalLawAt`, `MPC.Problem.TerminalLaw` (conditions (2)).
 * Definition 1: `MPC.Problem.ShiftProp` (`F_N`, for `N ≥ 1`, written `[NeZero N]`) and
   `MPC.Problem.WTC` (`WTC_N`).
 * Special classes: `MPC.Problem.IsFeasibilityOnly`, `MPC.Problem.feasibilityOnly`,
   `MPC.Problem.StrongFeasible`, `MPC.Digraph.problem` (`P(V,E,T)`).
-* Shifted plan: `MPC.Problem.shiftedPlan` (`u⁺`, the shifted plan (4), horizon `N = M + 1 ≥ 1`).
+* Shifted plan: `MPC.Problem.shiftedPlan` (`u⁺`, the shifted plan (3), horizon `N = M + 1 ≥ 1`).
 
 Further lemmas: `MPC.Digraph.adm_iff_walk` ("its plans are walks"),
 `MPC.Problem.shiftedPlan_mem_admSet_iff`, `MPC.Problem.cost_shiftedPlan`,
@@ -28,13 +28,13 @@ variable {X U : Type*} (P : Problem X U)
 
 /-! ### Terminal law -/
 
-/-- `κ_f` satisfies (3) at the state `x`:
-(3a) `(x, κ_f(x)) ∈ Z`; (3b) `f(x, κ_f(x)) ∈ X_f`; (3c) `ℓ(x, κ_f(x)) + V_f(f(x, κ_f(x))) ≤ V_f(x)`. -/
+/-- `κ_f` satisfies (2) at the state `x`:
+(2a) `(x, κ_f(x)) ∈ Z`; (2b) `f(x, κ_f(x)) ∈ X_f`; (2c) `ℓ(x, κ_f(x)) + V_f(f(x, κ_f(x))) ≤ V_f(x)`. -/
 def TerminalLawAt (κf : X → U) (x : X) : Prop :=
   (x, κf x) ∈ P.Z ∧ P.f x (κf x) ∈ P.Xf ∧ P.ℓ x (κf x) + P.Vf (P.f x (κf x)) ≤ P.Vf x
 
-/-- Terminal law: `κ_f : X → U` satisfies (3) on `S ⊆ X` if every `x ∈ S`
-satisfies (3). -/
+/-- Terminal law: `κ_f : X → U` satisfies (2) on `S ⊆ X` if every `x ∈ S`
+satisfies (2). -/
 def TerminalLaw (κf : X → U) (S : Set X) : Prop :=
   ∀ x ∈ S, P.TerminalLawAt κf x
 
@@ -89,7 +89,7 @@ theorem adm_feasibilityOnly (N : ℕ) (x : X) (u : Fin N → U) :
 
 /-! ### Closed-loop sequences -/
 
-/-- The shifted plan (4), horizon `N = M + 1`: `u⁺ = Fin.snoc (tail u) (κ_f(φ_N(x,u)))`, that is
+/-- The shifted plan (3), horizon `N = M + 1`: `u⁺ = Fin.snoc (tail u) (κ_f(φ_N(x,u)))`, that is
 `(u_1, …, u_{N−1}, κ_f(φ_N(x,u)))`. -/
 def shiftedPlan (M : ℕ) (κf : X → U) (x : X) (u : Fin (M + 1) → U) : Fin (M + 1) → U :=
   Fin.snoc (Fin.tail u) (κf (P.finalState (M + 1) x u))
@@ -99,7 +99,7 @@ section ShiftedPlan
 variable (M : ℕ) (κf : X → U) (x : X) (u : Fin (M + 1) → U)
 
 /-- For an admissible `u`, the shifted plan is admissible at `f(x,u₀)` iff `κ_f` satisfies
-(3a) and (3b) at `φ_N(x,u)`. -/
+(2a) and (2b) at `φ_N(x,u)`. -/
 theorem shiftedPlan_mem_admSet_iff (hu : u ∈ P.admSet (M + 1) x) :
     P.shiftedPlan M κf x u ∈ P.admSet (M + 1) (P.f x (u 0)) ↔
       (P.finalState (M + 1) x u, κf (P.finalState (M + 1) x u)) ∈ P.Z ∧
@@ -121,7 +121,7 @@ theorem cost_shiftedPlan :
   simp only [finalState]
   ring
 
-/-- If `u ∈ A_N(x)` and `κ_f` satisfies (3) at `φ_N(x,u)`, then `u⁺ ∈ A_N(f(x,u₀))` and
+/-- If `u ∈ A_N(x)` and `κ_f` satisfies (2) at `φ_N(x,u)`, then `u⁺ ∈ A_N(f(x,u₀))` and
 `J_N(f(x,u₀),u⁺) ≤ J_N(x,u) − ℓ(x,u₀)`. -/
 theorem shiftedPlan_of_terminalLawAt (hu : u ∈ P.admSet (M + 1) x)
     (hκ : P.TerminalLawAt κf (P.finalState (M + 1) x u)) :

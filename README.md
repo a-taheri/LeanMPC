@@ -1,5 +1,9 @@
 # LeanMPC
 
+[Arash Bahari Kordabad](https://mpi-sws.org/people/arashbk), [Rupak Majumdar](https://mpi-sws.org/people/rupak),
+[Sadegh Soudjani](https://mpi-sws.org/people/sadegh) and [Ali Taheri](https://mpi-sws.org/people/ataheri),
+Max Planck Institute for Software Systems
+
 LeanMPC is the first library that formalizes model predictive control (MPC) theory in the Lean 4
 proof assistant, with Mathlib. It treats deterministic discrete-time systems with general
 constraints and needs no continuity, compactness or attainment assumptions. It characterizes

@@ -336,7 +336,7 @@ theorem rung_diag_iff (N : ℕ) :
   rw [Nat.sub_self]
   exact ⟨fun h x => h.2 x (Set.mem_univ x), fun h => ⟨le_rfl, fun x _ => h x⟩⟩
 
-/-- Lemma 1(c), first part: if some `κ_f` satisfies (3) on `X_f ∩ R_N`, then `WTC_N`. -/
+/-- Lemma 1(c), first part: if some `κ_f` satisfies (2) on `X_f ∩ R_N`, then `WTC_N`. -/
 theorem wtc_of_terminalLaw (N : ℕ)
     (h : ∃ κf : X → U, P.TerminalLaw κf (P.Xf ∩ P.reach N)) : P.WTC N := by
   obtain ⟨κf, hκ⟩ := h
@@ -346,7 +346,7 @@ theorem wtc_of_terminalLaw (N : ℕ)
 
 /-- Lemma 1(c), converse: if `WTC_N` holds, some map `X → U` exists, and, for every
 `y ∈ X_f ∩ R_N`, the infimum of `{ ℓ(y,v) + V_f(f(y,v)) : (y,v) ∈ Z, f(y,v) ∈ X_f }` is attained,
-then some `κ_f` satisfies (3) on `X_f ∩ R_N`.
+then some `κ_f` satisfies (2) on `X_f ∩ R_N`.
 
 Without the hypothesis `Nonempty (X → U)` the statement
 is false (`MPC.terminalLaw_of_wtc_of_attained_needs_maps`). -/
@@ -389,7 +389,7 @@ theorem attained_of_wtc_of_finite [Finite U] (N : ℕ) (hW : P.WTC N) :
     exact ⟨_, v, hvZ, hvXf, rfl⟩
 
 /-- Lemma 1(c), finite case: if `U` is finite and nonempty, then `WTC_N` implies that some `κ_f`
-satisfies (3) on `X_f ∩ R_N`. -/
+satisfies (2) on `X_f ∩ R_N`. -/
 theorem terminalLaw_of_wtc_of_finite [Finite U] [Nonempty U] (N : ℕ) (hW : P.WTC N) :
     ∃ κf : X → U, P.TerminalLaw κf (P.Xf ∩ P.reach N) :=
   terminalLaw_of_wtc_of_attained P N ⟨fun _ => Classical.arbitrary U⟩ hW

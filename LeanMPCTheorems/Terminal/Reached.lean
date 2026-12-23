@@ -8,7 +8,7 @@ public import LeanMPCTheorems.Ladder.Rungs
 * `MPC.Problem.withTerminal` (P[S], the problem `P` with terminal set `S`) and
   `MPC.Problem.CL` (CL(S)).
 
-If `Nonempty (X → U)`, then CL(S) ⇔ some κ_f satisfies (3) on S for P[S]
+If `Nonempty (X → U)`, then CL(S) ⇔ some κ_f satisfies (2) on S for P[S]
 (`MPC.cl_iff_exists_terminalLaw`). Without the hypothesis
 this is false (`MPC.cl_iff_exists_terminalLaw_needs_maps`).
 -/
@@ -85,7 +85,7 @@ end Problem
 
 variable {X U : Type*} (P : Problem X U)
 
-/-- If some map `X → U` exists, then `CL(S)` holds iff some `κ_f` satisfies (3)
+/-- If some map `X → U` exists, then `CL(S)` holds iff some `κ_f` satisfies (2)
 on `S` for `P[S]`. Without the hypothesis `Nonempty (X → U)`
 this is false (`MPC.cl_iff_exists_terminalLaw_needs_maps`). -/
 theorem cl_iff_exists_terminalLaw (hXU : Nonempty (X → U)) (S : Set X) :

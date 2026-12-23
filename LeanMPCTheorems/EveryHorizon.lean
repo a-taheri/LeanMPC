@@ -103,7 +103,7 @@ theorem wtc_one_iff_forall_shiftProp : P.WTC 1 ↔ ∀ M : ℕ, P.ShiftProp (M +
   · intro h
     exact (rung_zero_iff_wtc' P 1).1 ((rung_one_iff_shiftProp P 0).2 (h 0))
 
-/-- Theorem 2(c): if some `κ_f` satisfies (3) on `X_f` (the classical terminal conditions), then
+/-- Theorem 2(c): if some `κ_f` satisfies (2) on `X_f` (the classical terminal conditions), then
 `V_{N+1}(x) ≤ V_N(x)` for every `N ∈ ℕ` and every `x ∈ X`. -/
 theorem value_mono_of_terminalLaw {κf : X → U} (hκ : P.TerminalLaw κf P.Xf) (N : ℕ) (x : X) :
     P.value (N + 1) x ≤ P.value N x := by
@@ -114,7 +114,7 @@ theorem value_mono_of_terminalLaw {κf : X → U} (hκ : P.TerminalLaw κf P.Xf)
       ⟨Nat.zero_le N, Nat.zero_le N⟩
   exact (rung_diag_iff P N).1 hNN x
 
-/-- Theorem 2(c): if some `κ_f` satisfies (3) on `X_f`, then `V_N(x) ≤ V_f(x)` for every `N ∈ ℕ`
+/-- Theorem 2(c): if some `κ_f` satisfies (2) on `X_f`, then `V_N(x) ≤ V_f(x)` for every `N ∈ ℕ`
 and every `x ∈ X_f`. -/
 theorem value_le_Vf_of_terminalLaw {κf : X → U} (hκ : P.TerminalLaw κf P.Xf) (N : ℕ) {x : X}
     (hx : x ∈ P.Xf) : P.value N x ≤ P.Vf x := by
@@ -186,7 +186,7 @@ theorem f_one_notMem (v : ℝ) (hv : (1, v) ∈ (problem.withTerminal (Icc 0 1))
   have h0 : 0 ≤ (problem.withTerminal (Icc 0 1)).f 1 v := hmem.1
   linarith
 
-/-- Example 1: no `κ_f` satisfies (3) on `X_f = [0,1]` (the classical terminal conditions fail
+/-- Example 1: no `κ_f` satisfies (2) on `X_f = [0,1]` (the classical terminal conditions fail
 on `X_f`). -/
 theorem classical_fails :
     ¬ ∃ κf : ℝ → ℝ, (problem.withTerminal (Icc 0 1)).TerminalLaw κf (Icc 0 1) := by
