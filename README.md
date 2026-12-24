@@ -9,6 +9,7 @@
 Max Planck Institute for Software Systems
 
 -----
+![The agentic pipeline that formalized the MPC theory](docs/images/pipeline.png)
 
 LeanMPC is the first library that formalizes model predictive control (MPC) theory in the Lean 4
 proof assistant, with Mathlib. It treats deterministic discrete-time systems with general
