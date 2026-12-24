@@ -2,6 +2,7 @@
 
 [![Lean](https://img.shields.io/badge/Lean-4.36.0-blue)](https://lean-lang.org)
 [![Mathlib](https://img.shields.io/badge/Mathlib-4.36.0-green)](https://github.com/leanprover-community/mathlib4)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.39465-b31b1b)](https://arxiv.org/abs/2612.39465)
 
 [Arash Bahari Kordabad](https://mpi-sws.org/people/arashbk), [Rupak Majumdar](https://mpi-sws.org/people/rupak), [Sadegh Soudjani](https://mpi-sws.org/people/sadegh), [Ali Taheri](https://mpi-sws.org/people/ataheri)
 
