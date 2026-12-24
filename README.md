@@ -137,10 +137,12 @@ Lean name and its proof in ordinary mathematical language.
 ## Citation
 ```bibtex
 @misc{baharikordabad2026rethinking,
-  title  = {Rethinking Terminal Conditions in Model Predictive Control with Lean Verification},
-  author = {Bahari Kordabad, Arash and Majumdar, Rupak and Soudjani, Sadegh and Taheri, Ali},
-  year   = {2026}
-}
+  title         = {Rethinking Terminal Conditions in Model Predictive Control with Lean Verification},
+  author        = {Bahari Kordabad, Arash and Majumdar, Rupak and Soudjani, Sadegh and Taheri, Ali},
+  year          = {2026},
+  eprint        = {2612.39465},
+  archivePrefix = {arXiv},
+  primaryClass  = {eess.SY}
 ```
 
 ## Contact
